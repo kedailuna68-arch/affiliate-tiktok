@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#5146e5"><meta name="description" content="TikTok Affiliate Management System">
+<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/style.css">
+<title>TikTok Affiliate Management System</title>
+</head>
+<body>
+<div id="loginView" class="login-wrap">
+  <div class="login-card"><div class="logo">TA</div><h1>Affiliate Workspace</h1><p>Masuk ke dashboard pengelolaan affiliate</p>
+    <form id="loginForm"><label>Email</label><input id="email" type="email" required autocomplete="username" placeholder="nama@email.com">
+    <label>Password</label><input id="password" type="password" required autocomplete="current-password" placeholder="Password">
+    <button class="btn primary wide">Masuk</button></form><div id="loginMsg" class="message"></div>
+    <small>Hubungkan project Supabase terlebih dahulu melalui file config.js.</small>
+  </div>
+</div>
+<div id="appView" class="app hidden">
+<aside class="sidebar"><a class="brand" href="#"><span class="logo mini">TA</span><span>Affiliate<small>Management System</small></span></a>
+<div class="nav-caption">MENU UTAMA</div><button class="nav active" data-page="dashboard">▦ Dashboard</button>
+<div class="nav-caption">OPERASIONAL</div>
+<button class="nav" data-page="products">◇ Produk Affiliate</button><button class="nav" data-page="links">↗ Link Affiliate</button><button class="nav" data-page="content">▣ Konten Video</button><button class="nav" data-page="orders">▤ Pesanan</button><button class="nav" data-page="commissions">◉ Komisi</button><button class="nav" data-page="targets">◎ Target</button>
+<div class="nav-caption">MANAJEMEN</div><button class="nav" data-page="team" id="teamNav">♙ Pengguna & Tim</button><button class="nav" data-page="reports">▥ Laporan</button>
+<div class="side-bottom"><div id="userInitial" class="avatar">U</div><div class="user-meta"><b id="userName">Pengguna</b><small id="userRole">Tim Affiliate</small></div><button id="logoutBtn" class="logout">Keluar</button></div>
+</aside>
+<main class="main"><header class="topbar"><div><div class="crumb">WORKSPACE / <span id="crumb">DASHBOARD</span></div><h2 id="pageTitle">Dashboard</h2></div><div class="top-actions"><span id="syncStatus" class="sync-pill"><i></i> Memeriksa koneksi</span><button id="syncBtn" class="btn outline">⟳ Sinkronkan</button><div class="avatar top-avatar" id="topInitial">U</div></div></header>
+<section id="pageContent"></section><footer>© <span id="year"></span> TikTok Affiliate Management System</footer></main>
+</div>
+<div id="toast" class="toast"></div>
+<div id="modal" class="modal hidden"><div class="modal-card"><div class="modal-head"><h3 id="modalTitle">Tambah Data</h3><button id="closeModal" class="icon-btn">×</button></div><form id="recordForm"><div id="formFields" class="form-grid"></div><div class="modal-actions"><button type="button" id="cancelModal" class="btn light">Batal</button><button class="btn primary">Simpan</button></div></form></div></div>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/app.js"></script>
+</body></html>
