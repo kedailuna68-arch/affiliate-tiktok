@@ -1,34 +1,2457 @@
 <!doctype html>
 <html lang="id">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#5146e5"><meta name="description" content="TikTok Affiliate Management System">
-<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/style.css">
-<title>TikTok Affiliate Management System</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#4f46e5">
+  <meta name="description" content="TikTok Affiliate Management System — Dashboard pengelolaan produk, link, konten, pesanan, komisi, target, tim, dan laporan.">
+  <title>TikTok Affiliate Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .nav-btn.active {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #ffffff;
+      box-shadow: 0 4px 12px -2px rgba(79, 70, 229, 0.35);
+    }
+    .nav-btn.active svg { color: #ffffff; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .dark ::-webkit-scrollbar-thumb { background: #475569; }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .modal-backdrop { backdrop-filter: blur(4px); }
+  </style>
 </head>
-<body>
-<div id="loginView" class="login-wrap">
-  <div class="login-card"><div class="logo">TA</div><h1>Affiliate Workspace</h1><p>Masuk ke dashboard pengelolaan affiliate</p>
-    <form id="loginForm"><label>Email</label><input id="email" type="email" required autocomplete="username" placeholder="nama@email.com">
-    <label>Password</label><input id="password" type="password" required autocomplete="current-password" placeholder="Password">
-    <button class="btn primary wide">Masuk</button></form><div id="loginMsg" class="message"></div>
-    <small>Hubungkan project Supabase terlebih dahulu melalui file config.js.</small>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased selection:bg-brand-100 selection:text-brand-700">
+
+  <!-- LOGIN VIEW -->
+  <div id="loginView" class="hidden min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-50 via-indigo-50/60 to-slate-100 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950/30">
+    <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200/80 dark:border-slate-800 p-8 fade-in">
+      <div class="flex flex-col items-center text-center mb-6">
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-brand-600 to-purple-600 text-white font-extrabold text-xl flex items-center justify-center shadow-lg shadow-brand-600/25 mb-3">
+          TA
+        </div>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Affiliate Workspace</h1>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Masuk ke dashboard pengelolaan TikTok Affiliate</p>
+      </div>
+
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label for="loginEmail" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Email</label>
+          <input id="loginEmail" type="email" required autocomplete="username" value="admin@affiliate.id"
+            placeholder="nama@email.com"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500 text-sm">
+        </div>
+        <div>
+          <label for="loginPassword" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Password</label>
+          <div class="relative">
+            <input id="loginPassword" type="password" required autocomplete="current-password" value="demo1234"
+              placeholder="Password"
+              class="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500 text-sm">
+            <button type="button" id="togglePasswordBtn" aria-label="Tampilkan password"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+        <div id="loginMsg" class="hidden text-xs rounded-lg px-3 py-2 bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-900"></div>
+        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-sm shadow-brand-600/20 transition flex items-center justify-center gap-2">
+          <i data-lucide="log-in" class="w-4 h-4"></i>
+          Masuk ke Workspace
+        </button>
+      </form>
+
+      <div class="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800 space-y-2.5 text-center">
+        <p class="text-xs text-slate-500 dark:text-slate-400">
+          Saat ini berjalan dalam <b>Mode Lokal / Demo</b> (tersimpan otomatis di browser).
+        </p>
+        <button type="button" id="openSupabaseFromLogin" class="inline-flex items-center gap-1.5 text-xs font-medium text-brand-600 dark:text-brand-400 hover:underline">
+          <i data-lucide="database" class="w-3.5 h-3.5"></i>
+          Lihat Panduan & Skema SQL Supabase
+        </button>
+      </div>
+    </div>
   </div>
-</div>
-<div id="appView" class="app hidden">
-<aside class="sidebar"><a class="brand" href="#"><span class="logo mini">TA</span><span>Affiliate<small>Management System</small></span></a>
-<div class="nav-caption">MENU UTAMA</div><button class="nav active" data-page="dashboard">▦ Dashboard</button>
-<div class="nav-caption">OPERASIONAL</div>
-<button class="nav" data-page="products">◇ Produk Affiliate</button><button class="nav" data-page="links">↗ Link Affiliate</button><button class="nav" data-page="content">▣ Konten Video</button><button class="nav" data-page="orders">▤ Pesanan</button><button class="nav" data-page="commissions">◉ Komisi</button><button class="nav" data-page="targets">◎ Target</button>
-<div class="nav-caption">MANAJEMEN</div><button class="nav" data-page="team" id="teamNav">♙ Pengguna & Tim</button><button class="nav" data-page="reports">▥ Laporan</button>
-<div class="side-bottom"><div id="userInitial" class="avatar">U</div><div class="user-meta"><b id="userName">Pengguna</b><small id="userRole">Tim Affiliate</small></div><button id="logoutBtn" class="logout">Keluar</button></div>
-</aside>
-<main class="main"><header class="topbar"><div><div class="crumb">WORKSPACE / <span id="crumb">DASHBOARD</span></div><h2 id="pageTitle">Dashboard</h2></div><div class="top-actions"><span id="syncStatus" class="sync-pill"><i></i> Memeriksa koneksi</span><button id="syncBtn" class="btn outline">⟳ Sinkronkan</button><div class="avatar top-avatar" id="topInitial">U</div></div></header>
-<section id="pageContent"></section><footer>© <span id="year"></span> TikTok Affiliate Management System</footer></main>
-</div>
-<div id="toast" class="toast"></div>
-<div id="modal" class="modal hidden"><div class="modal-card"><div class="modal-head"><h3 id="modalTitle">Tambah Data</h3><button id="closeModal" class="icon-btn">×</button></div><form id="recordForm"><div id="formFields" class="form-grid"></div><div class="modal-actions"><button type="button" id="cancelModal" class="btn light">Batal</button><button class="btn primary">Simpan</button></div></form></div></div>
-<script src="config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="js/app.js"></script>
-</body></html>
+
+  <!-- MAIN APP VIEW -->
+  <div id="appView" class="min-h-screen flex">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden modal-backdrop"></div>
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 shrink-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transition-transform duration-200 -translate-x-full lg:translate-x-0">
+      <!-- Brand -->
+      <div class="h-16 px-4 flex items-center justify-between border-b border-slate-100 dark:border-slate-800">
+        <button type="button" id="brandHomeBtn" class="flex items-center gap-3 text-left focus:outline-none">
+          <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-600 to-purple-600 text-white font-extrabold text-sm flex items-center justify-center shadow-sm">TA</span>
+          <span class="leading-tight">
+            <span class="block font-bold text-slate-900 dark:text-white text-sm">Affiliate</span>
+            <span class="block text-[11px] font-medium text-slate-400">Management System</span>
+          </span>
+        </button>
+        <button type="button" id="closeSidebarBtn" aria-label="Tutup menu" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-5" aria-label="Navigasi utama">
+        <div>
+          <div class="px-3 mb-1.5 text-[10px] font-bold tracking-wider text-slate-400 uppercase">Menu Utama</div>
+          <button type="button" class="nav-btn active w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition" data-page="dashboard">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+            <span>Dashboard</span>
+          </button>
+        </div>
+
+        <div>
+          <div class="px-3 mb-1.5 text-[10px] font-bold tracking-wider text-slate-400 uppercase">Operasional</div>
+          <div class="space-y-1">
+            <button type="button" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition" data-page="products">
+              <span class="flex items-center gap-2.5"><i data-lucide="package" class="w-4 h-4 shrink-0"></i><span>Produk Affiliate</span></span>
+              <span id="badgeProducts" class="text-[11px] px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">0</span>
+            </button>
+            <button type="button" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition" data-page="links">
+              <span class="flex items-center gap-2.5"><i data-lucide="link-2" class="w-4 h-4 shrink-0"></i><span>Link Affiliate</span></span>
+              <span id="badgeLinks" class="text-[11px] px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">0</span>
+            </button>
+            <button type="button" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition" data-page="content">
+              <span class="flex items-center gap-2.5"><i data-lucide="clapperboard" class="w-4 h-4 shrink-0"></i><span>Konten Video</span></span>
+              <span id="badgeContent" class="text-[11px] px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">0</span>
+            </button>
+            <button type="button" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition" data-page="orders">
+              <span class="flex items-center gap-2.5"><i data-lucide="shopping-bag" class="w-4 h-4 shrink-0"></i><span>Pesanan</span></span>
+              <span id="badgeOrders" class="text-[11px] px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">0</span>
+            </button>
+            <button type="button" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition" data-page="commissions">
+              <i data-lucide="wallet" class="w-4 h-4 shrink-0"></i>
+              <span>Komisi</span>
+            </button>
+            <button type="button" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition" data-page="targets">
+              <i data-lucide="target" class="w-4 h-4 shrink-0"></i>
+              <span>Target</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="px-3 mb-1.5 text-[10px] font-bold tracking-wider text-slate-400 uppercase">Manajemen</div>
+          <div class="space-y-1">
+            <button type="button" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition" data-page="team">
+              <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
+              <span>Pengguna & Tim</span>
+            </button>
+            <button type="button" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition" data-page="reports">
+              <i data-lucide="bar-chart-3" class="w-4 h-4 shrink-0"></i>
+              <span>Laporan & Backup</span>
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      <!-- User Profile Footer -->
+      <div class="p-3 border-t border-slate-100 dark:border-slate-800">
+        <div class="flex items-center gap-2.5 p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+          <div id="userInitial" class="w-9 h-9 rounded-full bg-brand-600 text-white font-bold text-sm flex items-center justify-center shrink-0">A</div>
+          <div class="min-w-0 flex-1">
+            <div id="userName" class="text-sm font-semibold text-slate-900 dark:text-white truncate">Admin Affiliate</div>
+            <div id="userRole" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Admin · Tim Utama</div>
+          </div>
+          <button type="button" id="logoutBtn" title="Keluar ke halaman login" aria-label="Keluar"
+            class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Topbar -->
+      <header class="sticky top-0 z-20 h-16 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-4 lg:px-6 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" id="openSidebarBtn" aria-label="Buka menu" class="lg:hidden p-2 -ml-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div class="min-w-0">
+            <div class="text-[10px] font-semibold tracking-wider text-slate-400 uppercase truncate">
+              WORKSPACE / <span id="crumb">DASHBOARD</span>
+            </div>
+            <h2 id="pageTitle" class="text-lg font-bold text-slate-900 dark:text-white leading-tight truncate">Dashboard</h2>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <span id="syncStatus" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span id="syncStatusText">Tersimpan Lokal</span>
+          </span>
+          <button type="button" id="themeToggleBtn" aria-label="Ubah tema" title="Ubah tema terang/gelap"
+            class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+            <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+          </button>
+          <button type="button" id="offlineToggleBtn" title="Simulasikan mode Offline / Online"
+            class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            <i data-lucide="wifi" class="w-3.5 h-3.5 text-emerald-500" id="offlineIcon"></i>
+            <span id="offlineBtnText">Online</span>
+          </button>
+          <button type="button" id="queueBtn" title="Antrean Sinkronisasi IndexedDB"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            <i data-lucide="layers" class="w-3.5 h-3.5 text-brand-600 dark:text-brand-400"></i>
+            <span class="hidden md:inline">Antrean</span>
+            <span id="queueBadge" class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0</span>
+          </button>
+          <button type="button" id="pwaBtn" title="Instal aplikasi PWA"
+            class="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            <i data-lucide="download" class="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400"></i>
+            <span>PWA</span>
+          </button>
+          <button type="button" id="supabaseBtn" title="Panduan koneksi Supabase"
+            class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            <i data-lucide="database" class="w-3.5 h-3.5 text-brand-600 dark:text-brand-400"></i>
+            Supabase
+          </button>
+          <button type="button" id="syncBtn"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm transition">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Sinkronkan</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Dynamic Page Container -->
+      <main id="pageContent" class="flex-1 p-4 lg:p-6 max-w-7xl w-full mx-auto fade-in"></main>
+
+      <!-- Footer -->
+      <footer class="border-t border-slate-200 dark:border-slate-800 px-4 lg:px-6 py-3.5 text-xs text-slate-500 dark:text-slate-400 flex flex-wrap items-center justify-between gap-2">
+        <span>© <span id="year"></span> TikTok Affiliate Management System</span>
+        <span id="lastSyncLabel">Terakhir disinkronkan: baru saja</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- CRUD FORM MODAL -->
+  <div id="crudModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 modal-backdrop">
+    <div class="w-full max-w-xl bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden fade-in max-h-[90vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
+        <h3 id="modalTitle" class="text-base font-bold text-slate-900 dark:text-white">Tambah Data</h3>
+        <button type="button" id="closeModalBtn" aria-label="Tutup modal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="recordForm" class="overflow-y-auto flex-1">
+        <div id="formFields" class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+        <div class="px-5 py-4 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-2 shrink-0">
+          <button type="button" id="cancelModalBtn" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 transition">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 shadow-sm transition">Simpan Data</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CONFIRM DELETE MODAL -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 modal-backdrop">
+    <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 p-6 fade-in text-center">
+      <div class="w-12 h-12 mx-auto rounded-full bg-rose-100 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 flex items-center justify-center mb-3">
+        <i data-lucide="trash-2" class="w-6 h-6"></i>
+      </div>
+      <h3 class="text-base font-bold text-slate-900 dark:text-white mb-1">Hapus Data?</h3>
+      <p id="confirmText" class="text-sm text-slate-500 dark:text-slate-400 mb-5">Tindakan ini tidak dapat dibatalkan.</p>
+      <div class="flex items-center justify-center gap-2">
+        <button type="button" id="confirmCancelBtn" class="flex-1 px-4 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Batal</button>
+        <button type="button" id="confirmOkBtn" class="flex-1 px-4 py-2 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUPABASE GUIDE & CONFIG MODAL -->
+  <div id="supabaseModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 modal-backdrop">
+    <div class="w-full max-w-2xl bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden fade-in max-h-[90vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <i data-lucide="database" class="w-5 h-5 text-brand-600 dark:text-brand-400"></i>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">Integrasi Supabase (Skema SQL & config.js)</h3>
+        </div>
+        <button type="button" id="closeSupabaseModalBtn" aria-label="Tutup modal Supabase" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4 text-sm">
+        <div class="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 text-amber-800 dark:text-amber-300 text-xs leading-relaxed">
+          Di pratinjau ini aplikasi berjalan dengan <b>penyimpanan lokal browser</b> agar semua fitur langsung dapat dicoba. Saat Anda deploy ke server/hosting sendiri, gunakan <code>config.js</code> dan skema SQL berikut di Supabase SQL Editor.
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="font-semibold text-slate-900 dark:text-white text-xs uppercase tracking-wider">1. config.js</span>
+            <button type="button" id="copyConfigBtn" class="text-xs font-medium text-brand-600 dark:text-brand-400 hover:underline flex items-center gap-1">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin
+            </button>
+          </div>
+          <pre id="configSnippet" class="p-3 rounded-xl bg-slate-900 text-slate-100 text-xs overflow-x-auto leading-relaxed">window.SUPABASE_CONFIG = {
+  url: "https://YOUR_PROJECT_ID.supabase.co",
+  anonKey: "YOUR_SUPABASE_ANON_KEY"
+};</pre>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="font-semibold text-slate-900 dark:text-white text-xs uppercase tracking-wider">2. Skema Tabel (Supabase SQL Editor)</span>
+            <button type="button" id="copySqlBtn" class="text-xs font-medium text-brand-600 dark:text-brand-400 hover:underline flex items-center gap-1">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin SQL
+            </button>
+          </div>
+          <pre id="sqlSnippet" class="p-3 rounded-xl bg-slate-900 text-slate-100 text-xs overflow-x-auto leading-relaxed max-h-60">-- ============================================================
+-- TikTok Affiliate Management System — PostgreSQL Schema &amp; RLS
+-- Jalankan seluruh script ini di Supabase Dashboard -&gt; SQL Editor
+-- ============================================================
+
+create extension if not exists "pgcrypto";
+
+-- 1. PROFILES (Terhubung ke Supabase Auth auth.users)
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  email text not null unique,
+  full_name text not null default 'Anggota Tim',
+  role text not null default 'creator' check (role in ('admin', 'manager', 'creator', 'editor', 'analyst')),
+  status text not null default 'Aktif' check (status in ('Aktif', 'Nonaktif')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- Trigger otomatis membuat profil saat user baru mendaftar via Supabase Auth
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer set search_path = public
+as $$
+begin
+  insert into public.profiles (id, email, full_name, role)
+  values (
+    new.id,
+    new.email,
+    coalesce(new.raw_user_meta_data-&gt;&gt;'full_name', split_part(new.email, '@', 1)),
+    coalesce(new.raw_user_meta_data-&gt;&gt;'role', 'creator')
+  )
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute procedure public.handle_new_user();
+
+-- Helper function untuk cek role (menghindari rekursi RLS)
+create or replace function public.current_user_role()
+returns text
+language sql
+stable
+security definer set search_path = public
+as $$
+  select role from public.profiles where id = auth.uid();
+$$;
+
+create or replace function public.is_admin_or_manager()
+returns boolean
+language sql
+stable
+security definer set search_path = public
+as $$
+  select coalesce(public.current_user_role() in ('admin', 'manager'), false);
+$$;
+
+-- Trigger updated_at otomatis
+create or replace function public.set_updated_at()
+returns trigger
+language plpgsql
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
+-- 2. PRODUCTS
+create table if not exists public.products (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  brand text not null default '',
+  category text not null default 'Lainnya',
+  price numeric(14,2) not null default 0 check (price &gt;= 0),
+  rate numeric(5,2) not null default 10 check (rate &gt;= 0 and rate &lt;= 100),
+  sold integer not null default 0 check (sold &gt;= 0),
+  status text not null default 'Aktif' check (status in ('Aktif', 'Promosi', 'Nonaktif')),
+  created_by uuid references auth.users(id) on delete set null default auth.uid(),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- 3. AFFILIATE LINKS
+create table if not exists public.affiliate_links (
+  id uuid primary key default gen_random_uuid(),
+  product_id uuid references public.products(id) on delete set null,
+  label text not null,
+  url text not null,
+  channel text not null default 'Video TikTok' check (channel in ('Video TikTok', 'Bio Profil', 'Showcase', 'Live TikTok')),
+  clicks integer not null default 0 check (clicks &gt;= 0),
+  orders integer not null default 0 check (orders &gt;= 0),
+  created_by uuid references auth.users(id) on delete set null default auth.uid(),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- 4. CONTENT VIDEOS
+create table if not exists public.content_videos (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  product_id uuid references public.products(id) on delete set null,
+  creator text not null default '',
+  publish_date date,
+  views integer not null default 0 check (views &gt;= 0),
+  likes integer not null default 0 check (likes &gt;= 0),
+  orders integer not null default 0 check (orders &gt;= 0),
+  status text not null default 'Ide' check (status in ('Ide', 'Proses Edit', 'Terjadwal', 'Tayang')),
+  hook text default '',
+  created_by uuid references auth.users(id) on delete set null default auth.uid(),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- 5. ORDERS
+create table if not exists public.orders (
+  id uuid primary key default gen_random_uuid(),
+  code text not null unique,
+  order_date date not null default current_date,
+  product_id uuid references public.products(id) on delete set null,
+  qty integer not null default 1 check (qty &gt; 0),
+  gmv numeric(14,2) not null default 0 check (gmv &gt;= 0),
+  commission numeric(14,2) not null default 0 check (commission &gt;= 0),
+  source text not null default 'Video TikTok',
+  status text not null default 'Pending' check (status in ('Pending', 'Selesai', 'Dibatalkan')),
+  payout text not null default 'Pending' check (payout in ('Pending', 'Siap Cair', 'Dibayar', 'Batal')),
+  created_by uuid references auth.users(id) on delete set null default auth.uid(),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- 6. TARGETS
+create table if not exists public.targets (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  period text not null,
+  metric text not null check (metric in ('GMV', 'Komisi', 'Konten Tayang', 'Pesanan')),
+  target_value numeric(14,2) not null default 0 check (target_value &gt;= 0),
+  created_by uuid references auth.users(id) on delete set null default auth.uid(),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- 7. TEAM MEMBERS (Direktori tim internal)
+create table if not exists public.team_members (
+  id uuid primary key default gen_random_uuid(),
+  profile_id uuid references public.profiles(id) on delete set null,
+  name text not null,
+  email text not null unique,
+  role text not null default 'Creator' check (role in ('Admin', 'Manager', 'Creator', 'Editor', 'Analyst')),
+  status text not null default 'Aktif' check (status in ('Aktif', 'Nonaktif')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- Pasang trigger updated_at pada seluruh tabel
+drop trigger if exists trg_profiles_upd on public.profiles;
+create trigger trg_profiles_upd before update on public.profiles for each row execute procedure public.set_updated_at();
+drop trigger if exists trg_products_upd on public.products;
+create trigger trg_products_upd before update on public.products for each row execute procedure public.set_updated_at();
+drop trigger if exists trg_links_upd on public.affiliate_links;
+create trigger trg_links_upd before update on public.affiliate_links for each row execute procedure public.set_updated_at();
+drop trigger if exists trg_content_upd on public.content_videos;
+create trigger trg_content_upd before update on public.content_videos for each row execute procedure public.set_updated_at();
+drop trigger if exists trg_orders_upd on public.orders;
+create trigger trg_orders_upd before update on public.orders for each row execute procedure public.set_updated_at();
+drop trigger if exists trg_targets_upd on public.targets;
+create trigger trg_targets_upd before update on public.targets for each row execute procedure public.set_updated_at();
+drop trigger if exists trg_team_upd on public.team_members;
+create trigger trg_team_upd before update on public.team_members for each row execute procedure public.set_updated_at();
+
+-- Index untuk performa query &amp; laporan
+create index if not exists idx_orders_date on public.orders(order_date desc);
+create index if not exists idx_orders_status on public.orders(status, payout);
+create index if not exists idx_content_status on public.content_videos(status, publish_date desc);
+create index if not exists idx_links_product on public.affiliate_links(product_id);
+
+-- ============================================================
+-- ROW LEVEL SECURITY (RLS) POLICIES
+-- ============================================================
+alter table public.profiles enable row level security;
+alter table public.products enable row level security;
+alter table public.affiliate_links enable row level security;
+alter table public.content_videos enable row level security;
+alter table public.orders enable row level security;
+alter table public.targets enable row level security;
+alter table public.team_members enable row level security;
+
+-- PROFILES: User bisa baca semua profil tim; edit diri sendiri; admin bisa ubah semua
+drop policy if exists "profiles_select_auth" on public.profiles;
+create policy "profiles_select_auth" on public.profiles for select to authenticated using (true);
+drop policy if exists "profiles_update_self_or_admin" on public.profiles;
+create policy "profiles_update_self_or_admin" on public.profiles for update to authenticated
+  using (auth.uid() = id or public.is_admin_or_manager())
+  with check (auth.uid() = id or public.is_admin_or_manager());
+
+-- PRODUCTS: Semua user login bisa melihat; admin/manager/creator bisa tambah &amp; edit; hapus hanya admin/manager
+drop policy if exists "products_select_auth" on public.products;
+create policy "products_select_auth" on public.products for select to authenticated using (true);
+drop policy if exists "products_insert_auth" on public.products;
+create policy "products_insert_auth" on public.products for insert to authenticated with check (auth.uid() is not null);
+drop policy if exists "products_update_auth" on public.products;
+create policy "products_update_auth" on public.products for update to authenticated using (public.is_admin_or_manager() or created_by = auth.uid());
+drop policy if exists "products_delete_admin" on public.products;
+create policy "products_delete_admin" on public.products for delete to authenticated using (public.is_admin_or_manager());
+
+-- AFFILIATE LINKS
+drop policy if exists "links_select_auth" on public.affiliate_links;
+create policy "links_select_auth" on public.affiliate_links for select to authenticated using (true);
+drop policy if exists "links_insert_auth" on public.affiliate_links;
+create policy "links_insert_auth" on public.affiliate_links for insert to authenticated with check (auth.uid() is not null);
+drop policy if exists "links_update_auth" on public.affiliate_links;
+create policy "links_update_auth" on public.affiliate_links for update to authenticated using (public.is_admin_or_manager() or created_by = auth.uid());
+drop policy if exists "links_delete_owner_or_admin" on public.affiliate_links;
+create policy "links_delete_owner_or_admin" on public.affiliate_links for delete to authenticated using (public.is_admin_or_manager() or created_by = auth.uid());
+
+-- CONTENT VIDEOS
+drop policy if exists "content_select_auth" on public.content_videos;
+create policy "content_select_auth" on public.content_videos for select to authenticated using (true);
+drop policy if exists "content_insert_auth" on public.content_videos;
+create policy "content_insert_auth" on public.content_videos for insert to authenticated with check (auth.uid() is not null);
+drop policy if exists "content_update_auth" on public.content_videos;
+create policy "content_update_auth" on public.content_videos for update to authenticated using (public.is_admin_or_manager() or created_by = auth.uid());
+drop policy if exists "content_delete_owner_or_admin" on public.content_videos;
+create policy "content_delete_owner_or_admin" on public.content_videos for delete to authenticated using (public.is_admin_or_manager() or created_by = auth.uid());
+
+-- ORDERS &amp; KOMISI
+drop policy if exists "orders_select_auth" on public.orders;
+create policy "orders_select_auth" on public.orders for select to authenticated using (true);
+drop policy if exists "orders_insert_auth" on public.orders;
+create policy "orders_insert_auth" on public.orders for insert to authenticated with check (auth.uid() is not null);
+drop policy if exists "orders_update_admin" on public.orders;
+create policy "orders_update_admin" on public.orders for update to authenticated using (public.is_admin_or_manager() or created_by = auth.uid());
+drop policy if exists "orders_delete_admin" on public.orders;
+create policy "orders_delete_admin" on public.orders for delete to authenticated using (public.is_admin_or_manager());
+
+-- TARGETS: Semua bisa lihat; kelola hanya admin/manager
+drop policy if exists "targets_select_auth" on public.targets;
+create policy "targets_select_auth" on public.targets for select to authenticated using (true);
+drop policy if exists "targets_write_admin" on public.targets;
+create policy "targets_write_admin" on public.targets for all to authenticated using (public.is_admin_or_manager()) with check (public.is_admin_or_manager());
+
+-- TEAM MEMBERS: Semua bisa lihat; kelola hanya admin/manager
+drop policy if exists "team_select_auth" on public.team_members;
+create policy "team_select_auth" on public.team_members for select to authenticated using (true);
+drop policy if exists "team_write_admin" on public.team_members;
+create policy "team_write_admin" on public.team_members for all to authenticated using (public.is_admin_or_manager()) with check (public.is_admin_or_manager());
+</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SYNC QUEUE MODAL (IndexedDB) -->
+  <div id="queueModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 modal-backdrop">
+    <div class="w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden fade-in max-h-[85vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <i data-lucide="hard-drive" class="w-5 h-5 text-brand-600 dark:text-brand-400"></i>
+          <div>
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Penyimpanan Offline & Antrean Sinkronisasi</h3>
+            <p class="text-[11px] text-slate-500">IndexedDB: <code>affiliate_offline_db</code></p>
+          </div>
+        </div>
+        <button type="button" id="closeQueueModalBtn" aria-label="Tutup modal antrean" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 overflow-y-auto flex-1 space-y-4">
+        <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 text-xs">
+          <span>Status Koneksi Saat Ini: <b id="queueConnLabel" class="text-emerald-600">Online</b></span>
+          <button type="button" id="queueToggleSimBtn" class="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold hover:bg-slate-100">Ubah Simulasi</button>
+        </div>
+        <div id="queueList" class="space-y-2"></div>
+      </div>
+      <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
+        <button type="button" id="clearQueueBtn" class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">Kosongkan</button>
+        <button type="button" id="flushQueueBtn" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-brand-600 hover:bg-brand-700 shadow-sm transition">Sinkronkan Antrean Sekarang</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PWA INSTALL MODAL -->
+  <div id="pwaModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 modal-backdrop">
+    <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 p-6 fade-in space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-purple-600 text-white font-extrabold flex items-center justify-center text-sm">TA</div>
+          <div>
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Instal Aplikasi (PWA)</h3>
+            <p class="text-[11px] text-slate-500">Akses cepat dari home screen / desktop</p>
+          </div>
+        </div>
+        <button type="button" id="closePwaModalBtn" aria-label="Tutup modal PWA" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+        Paket lengkap aplikasi sudah menyertakan <code>manifest.webmanifest</code>, <code>sw.js</code> (Service Worker), dan ikon aplikasi. Saat di-deploy ke HTTPS (Netlify/Vercel/Cloudflare Pages), browser akan menampilkan tombol instalasi otomatis.
+      </p>
+      <div class="space-y-2 text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 p-3.5 rounded-xl">
+        <div><b>Android / Chrome:</b> Menu ⋮ → <i>Instal aplikasi</i></div>
+        <div><b>iPhone / Safari:</b> Tombol Share → <i>Tambah ke Layar Utama</i></div>
+        <div><b>Desktop Chrome/Edge:</b> Klik ikon instal di address bar</div>
+      </div>
+      <button type="button" id="installPwaActionBtn" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm transition">
+        Cek & Instal Sekarang
+      </button>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'tiktok_affiliate_workspace_v2';
+      const THEME_KEY = 'tiktok_affiliate_theme';
+
+      const DEFAULT_DATA = {
+        user: { name: 'Admin Affiliate', email: 'admin@affiliate.id', role: 'Admin · Tim Utama' },
+        products: [
+          { id: 'p1', name: 'Serum Niacinamide 10% Glow', brand: 'Lumina Skin', category: 'Skincare', price: 89000, rate: 15, sold: 142, status: 'Aktif' },
+          { id: 'p2', name: 'TWS Wireless Earbuds Pro X', brand: 'SoundVibe', category: 'Elektronik', price: 159000, rate: 12, sold: 88, status: 'Aktif' },
+          { id: 'p3', name: 'Kemeja Linen Oversize Pria', brand: 'Kala Wear', category: 'Fashion', price: 129000, rate: 14, sold: 67, status: 'Promosi' },
+          { id: 'p4', name: 'Blender Portable USB 6 Mata', brand: 'HomeEase', category: 'Rumah Tangga', price: 115000, rate: 10, sold: 54, status: 'Aktif' },
+          { id: 'p5', name: 'Lip Tint Velvet Matte Set 3', brand: 'BerryMe', category: 'Skincare', price: 75000, rate: 18, sold: 195, status: 'Promosi' },
+          { id: 'p6', name: 'Lampu Meja LED Minimalis', brand: 'NordiLight', category: 'Rumah Tangga', price: 98000, rate: 11, sold: 23, status: 'Nonaktif' }
+        ],
+        links: [
+          { id: 'l1', productId: 'p1', label: 'Bio Utama - Serum Lumina', url: 'https://vt.tiktok.com/ZS2serum01/', channel: 'Bio Profil', clicks: 1840, orders: 74 },
+          { id: 'l2', productId: 'p5', productName: 'Lip Tint Velvet Matte Set 3', label: 'Keranjang Kuning - Lip Tint Viral', url: 'https://vt.tiktok.com/ZS2liptint/', channel: 'Video TikTok', clicks: 2610, orders: 121 },
+          { id: 'l3', productId: 'p2', label: 'Showcase - TWS Pro X', url: 'https://vt.tiktok.com/ZS2twsprox/', channel: 'Showcase', clicks: 940, orders: 39 },
+          { id: 'l4', productId: 'p3', label: 'Live Session - Kemeja Linen', url: 'https://vt.tiktok.com/ZS2linen09/', channel: 'Live TikTok', clicks: 680, orders: 29 },
+          { id: 'l5', productId: 'p4', label: 'Review Dapur - Blender USB', url: 'https://vt.tiktok.com/ZS2blend04/', channel: 'Video TikTok', clicks: 520, orders: 18 }
+        ],
+        content: [
+          { id: 'c1', title: 'Battle Serum 80rb-an Hasil Glowing 7 Hari', productId: 'p1', creator: 'Rina Saputri', date: '2026-12-26', views: 48500, likes: 3420, orders: 34, status: 'Tayang', hook: 'Stop beli serum mahal sebelum coba ini!' },
+          { id: 'c2', title: 'Unboxing TWS 150rb Bass Mantap buat Ngedit', productId: 'p2', creator: 'Dimas Pratama', date: '2026-12-24', views: 29200, likes: 1890, orders: 19, status: 'Tayang', hook: 'Gak nyangka harga segini fitur ANC-nya jalan' },
+          { id: 'c3', title: 'OOTD Kuliah Pake Kemeja Linen Anti Kusut', productId: 'p3', creator: 'Dimas Pratama', date: '2026-12-28', views: 0, likes: 0, orders: 0, status: 'Terjadwal', hook: '1 kemeja bisa 3 look buat ngampus & nongkrong' },
+          { id: 'c4', title: 'Bikin Jus Alpukat di Kantor Cuma 30 Detik', productId: 'p4', creator: 'Nadia Putri', date: '2026-12-29', views: 0, likes: 0, orders: 0, status: 'Proses Edit', hook: 'Yang sering telat sarapan wajib punya ini' },
+          { id: 'c5', title: 'Swatch 3 Shade Lip Tint Velvet di Bibir Gelap', productId: 'p5', creator: 'Rina Saputri', date: '2026-12-21', views: 72400, likes: 5890, orders: 56, status: 'Tayang', hook: 'Transferproof beneran pas makan seblak?' },
+          { id: 'c6', title: 'Ide Setup Meja Kerja Aesthetic Budget 100rb', productId: 'p6', creator: 'Bagus Hidayat', date: '2026-12-30', views: 0, likes: 0, orders: 0, status: 'Ide', hook: 'Kamar sempit jadi estetik cuma ganti lampu' }
+        ],
+        orders: [
+          { id: 'o1', code: 'TT-261226-01', date: '2026-12-26', productId: 'p1', qty: 3, gmv: 267000, commission: 40050, source: 'Video TikTok', status: 'Selesai', payout: 'Siap Cair' },
+          { id: 'o2', code: 'TT-261225-04', date: '2026-12-25', productId: 'p5', qty: 5, gmv: 375000, commission: 67500, source: 'Video TikTok', status: 'Selesai', payout: 'Dibayar' },
+          { id: 'o3', code: 'TT-261225-02', date: '2026-12-25', productId: 'p2', qty: 2, gmv: 318000, commission: 38160, source: 'Showcase', status: 'Selesai', payout: 'Siap Cair' },
+          { id: 'o4', code: 'TT-261224-09', date: '2026-12-24', productId: 'p3', qty: 2, gmv: 258000, commission: 36120, source: 'Live TikTok', status: 'Pending', payout: 'Pending' },
+          { id: 'o5', code: 'TT-261223-07', date: '2026-12-23', productId: 'p4', qty: 1, gmv: 115000, commission: 11500, source: 'Video TikTok', status: 'Selesai', payout: 'Dibayar' },
+          { id: 'o6', code: 'TT-261222-11', date: '2026-12-22', productId: 'p1', qty: 4, gmv: 356000, commission: 53400, source: 'Bio Profil', status: 'Selesai', payout: 'Dibayar' },
+          { id: 'o7', code: 'TT-261221-03', date: '2026-12-21', productId: 'p5', qty: 3, gmv: 225000, commission: 40500, source: 'Video TikTok', status: 'Pending', payout: 'Pending' },
+          { id: 'o8', code: 'TT-261220-08', date: '2026-12-20', productId: 'p2', qty: 1, gmv: 159000, commission: 19080, source: 'Showcase', status: 'Dibatalkan', payout: 'Batal' }
+        ],
+        targets: [
+          { id: 't1', title: 'Target GMV Desember 2026', period: 'Desember 2026', metric: 'GMV', targetValue: 3000000 },
+          { id: 't2', title: 'Target Komisi Bulanan', period: 'Desember 2026', metric: 'Komisi', targetValue: 450000 },
+          { id: 't3', title: 'Produksi Konten Tayang', period: 'Desember 2026', metric: 'Konten Tayang', targetValue: 6 },
+          { id: 't4', title: 'Volume Pesanan Aktif', period: 'Desember 2026', metric: 'Pesanan', targetValue: 12 }
+        ],
+        team: [
+          { id: 'm1', name: 'Admin Affiliate', email: 'admin@affiliate.id', role: 'Admin', status: 'Aktif' },
+          { id: 'm2', name: 'Rina Saputri', email: 'rina@affiliate.id', role: 'Creator', status: 'Aktif' },
+          { id: 'm3', name: 'Dimas Pratama', email: 'dimas@affiliate.id', role: 'Creator', status: 'Aktif' },
+          { id: 'm4', name: 'Nadia Putri', email: 'nadia@affiliate.id', role: 'Editor', status: 'Aktif' },
+          { id: 'm5', name: 'Bagus Hidayat', email: 'bagus@affiliate.id', role: 'Analyst', status: 'Aktif' }
+        ]
+      };
+
+      const PAGE_META = {
+        dashboard: { crumb: 'DASHBOARD', title: 'Dashboard Ringkasan' },
+        products: { crumb: 'OPERASIONAL / PRODUK', title: 'Produk Affiliate' },
+        links: { crumb: 'OPERASIONAL / LINK', title: 'Link Affiliate' },
+        content: { crumb: 'OPERASIONAL / KONTEN', title: 'Konten Video' },
+        orders: { crumb: 'OPERASIONAL / PESANAN', title: 'Pesanan' },
+        commissions: { crumb: 'OPERASIONAL / KOMISI', title: 'Komisi & Pencairan' },
+        targets: { crumb: 'OPERASIONAL / TARGET', title: 'Target Performa' },
+        team: { crumb: 'MANAJEMEN / TIM', title: 'Pengguna & Tim' },
+        reports: { crumb: 'MANAJEMEN / LAPORAN', title: 'Laporan & Backup' }
+      };
+
+      let state = loadData();
+      let currentPage = 'dashboard';
+      let contentViewMode = 'table'; // 'table' | 'kanban'
+      let searchQueries = { products: '', links: '', content: '', orders: '', team: '' };
+      let filters = { productsCat: 'Semua', contentStatus: 'Semua', ordersStatus: 'Semua', dashRange: '7d' };
+      let activeCharts = [];
+      let modalContext = null;
+      let pendingConfirm = null;
+
+      function loadData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.products)) return parsed;
+          }
+        } catch (e) {}
+        return JSON.parse(JSON.stringify(DEFAULT_DATA));
+      }
+
+      function saveData(silent = false) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          const now = new Date();
+          const t = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          const syncLabel = document.getElementById('lastSyncLabel');
+          if (syncLabel) syncLabel.textContent = `Terakhir disinkronkan: ${t} WIB`;
+        } catch (e) {}
+        updateBadges();
+        if (typeof idbSaveState === 'function') idbSaveState();
+        if (!silent) showToast(isCurrentlyOnline() ? 'Perubahan disimpan (IndexedDB)' : 'Offline: perubahan disimpan & masuk antrean', isCurrentlyOnline() ? 'success' : 'warning');
+      }
+
+      function uid(prefix) {
+        return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+      }
+
+      function fmtRp(num) {
+        return 'Rp ' + Math.round(Number(num) || 0).toLocaleString('id-ID');
+      }
+
+      function fmtNum(num) {
+        return Math.round(Number(num) || 0).toLocaleString('id-ID');
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getProduct(id) {
+        return state.products.find(p => p.id === id) || null;
+      }
+
+      function destroyCharts() {
+        activeCharts.forEach(c => { try { c.destroy(); } catch (e) {} });
+        activeCharts = [];
+      }
+
+      function refreshIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        const colors = {
+          success: 'bg-emerald-600 text-white',
+          error: 'bg-rose-600 text-white',
+          info: 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900',
+          warning: 'bg-amber-500 text-white'
+        };
+        const iconName = type === 'success' ? 'check-circle-2' : type === 'error' ? 'alert-circle' : type === 'warning' ? 'alert-triangle' : 'info';
+        el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-xs font-semibold fade-in ${colors[type] || colors.info}`;
+        el.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 shrink-0"></i><span class="flex-1">${escapeHtml(message)}</span>`;
+        container.appendChild(el);
+        refreshIcons();
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 260);
+        }, 2600);
+      }
+
+      function copyText(text, label = 'Teks') {
+        const done = () => showToast(`${label} berhasil disalin`, 'success');
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+        } else {
+          fallbackCopy(text, done);
+        }
+      }
+
+      function fallbackCopy(text, cb) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          cb();
+        } catch (e) {
+          showToast('Gagal menyalin teks', 'error');
+        }
+      }
+
+      function statusBadge(status) {
+        const map = {
+          'Aktif': 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800',
+          'Promosi': 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/40 dark:text-indigo-300 dark:border-indigo-800',
+          'Nonaktif': 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700',
+          'Tayang': 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800',
+          'Terjadwal': 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/40 dark:text-sky-300 dark:border-sky-800',
+          'Proses Edit': 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800',
+          'Ide': 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700',
+          'Selesai': 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800',
+          'Pending': 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800',
+          'Dibatalkan': 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800',
+          'Batal': 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800',
+          'Siap Cair': 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/40 dark:text-indigo-300 dark:border-indigo-800',
+          'Dibayar': 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800'
+        };
+        const cls = map[status] || map['Nonaktif'];
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border whitespace-nowrap ${cls}">${escapeHtml(status)}</span>`;
+      }
+
+      function updateBadges() {
+        document.getElementById('badgeProducts').textContent = state.products.length;
+        document.getElementById('badgeLinks').textContent = state.links.length;
+        document.getElementById('badgeContent').textContent = state.content.length;
+        document.getElementById('badgeOrders').textContent = state.orders.length;
+        const init = (state.user?.name || 'U').trim().charAt(0).toUpperCase();
+        document.getElementById('userInitial').textContent = init;
+        document.getElementById('userName').textContent = state.user?.name || 'Pengguna';
+        document.getElementById('userRole').textContent = state.user?.role || 'Tim Affiliate';
+      }
+
+      function computeTotals() {
+        const validOrders = state.orders.filter(o => o.status !== 'Dibatalkan');
+        const totalGmv = validOrders.reduce((s, o) => s + Number(o.gmv || 0), 0);
+        const totalCommission = validOrders.reduce((s, o) => s + Number(o.commission || 0), 0);
+        const paidComm = validOrders.filter(o => o.payout === 'Dibayar').reduce((s, o) => s + Number(o.commission || 0), 0);
+        const readyComm = validOrders.filter(o => o.payout === 'Siap Cair').reduce((s, o) => s + Number(o.commission || 0), 0);
+        const pendingComm = validOrders.filter(o => o.payout === 'Pending').reduce((s, o) => s + Number(o.commission || 0), 0);
+        const totalClicks = state.links.reduce((s, l) => s + Number(l.clicks || 0), 0);
+        const totalLinkOrders = state.links.reduce((s, l) => s + Number(l.orders || 0), 0);
+        const convRate = totalClicks > 0 ? (totalLinkOrders / totalClicks) * 100 : 0;
+        const publishedContent = state.content.filter(c => c.status === 'Tayang').length;
+        return { validOrders, totalGmv, totalCommission, paidComm, readyComm, pendingComm, totalClicks, totalLinkOrders, convRate, publishedContent };
+      }
+
+      function navigate(page) {
+        currentPage = PAGE_META[page] ? page : 'dashboard';
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.page === currentPage);
+        });
+        document.getElementById('crumb').textContent = PAGE_META[currentPage].crumb;
+        document.getElementById('pageTitle').textContent = PAGE_META[currentPage].title;
+        closeMobileSidebar();
+        renderPage();
+      }
+
+      function openMobileSidebar() {
+        document.getElementById('sidebar').classList.remove('-translate-x-full');
+        document.getElementById('sidebarBackdrop').classList.remove('hidden');
+      }
+
+      function closeMobileSidebar() {
+        document.getElementById('sidebar').classList.add('-translate-x-full');
+        document.getElementById('sidebarBackdrop').classList.add('hidden');
+      }
+
+      function renderPage() {
+        destroyCharts();
+        const container = document.getElementById('pageContent');
+        container.classList.remove('fade-in');
+        void container.offsetWidth;
+        container.classList.add('fade-in');
+
+        switch (currentPage) {
+          case 'dashboard': renderDashboard(container); break;
+          case 'products': renderProducts(container); break;
+          case 'links': renderLinks(container); break;
+          case 'content': renderContent(container); break;
+          case 'orders': renderOrders(container); break;
+          case 'commissions': renderCommissions(container); break;
+          case 'targets': renderTargets(container); break;
+          case 'team': renderTeam(container); break;
+          case 'reports': renderReports(container); break;
+        }
+        refreshIcons();
+      }
+
+      // ================= DASHBOARD =================
+      function renderDashboard(el) {
+        const t = computeTotals();
+        const topProducts = [...state.products].sort((a, b) => (b.sold * b.price) - (a.sold * a.price)).slice(0, 5);
+        const recentOrders = [...state.orders].slice(0, 5);
+        const gmvTarget = state.targets.find(x => x.metric === 'GMV')?.targetValue || 3000000;
+        const gmvPct = Math.min(100, Math.round((t.totalGmv / Math.max(1, gmvTarget)) * 100));
+
+        el.innerHTML = `
+          <div class="space-y-6">
+            <!-- Quick Action Strip -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p class="text-sm text-slate-500 dark:text-slate-400">Ringkasan performa affiliate, komisi, dan progres target Anda.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" data-quick="products" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+                  <i data-lucide="plus" class="w-3.5 h-3.5 text-brand-600"></i> Produk
+                </button>
+                <button type="button" data-quick="content" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+                  <i data-lucide="plus" class="w-3.5 h-3.5 text-brand-600"></i> Konten
+                </button>
+                <button type="button" data-quick="orders" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm transition">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i> Catat Pesanan
+                </button>
+              </div>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+              <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Total GMV (Omzet)</span>
+                  <span class="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-brand-600 dark:text-brand-400 flex items-center justify-center"><i data-lucide="trending-up" class="w-4 h-4"></i></span>
+                </div>
+                <div class="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">${fmtRp(t.totalGmv)}</div>
+                <div class="mt-2 flex items-center gap-2">
+                  <div class="flex-1 h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                    <div class="h-full bg-brand-600 rounded-full" style="width:${gmvPct}%"></div>
+                  </div>
+                  <span class="text-[11px] font-semibold text-brand-600 dark:text-brand-400">${gmvPct}% target</span>
+                </div>
+              </div>
+
+              <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Total Komisi</span>
+                  <span class="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center"><i data-lucide="wallet" class="w-4 h-4"></i></span>
+                </div>
+                <div class="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">${fmtRp(t.totalCommission)}</div>
+                <div class="mt-2 text-xs text-slate-500 dark:text-slate-400">
+                  Siap cair: <b class="text-emerald-600 dark:text-emerald-400">${fmtRp(t.readyComm)}</b>
+                </div>
+              </div>
+
+              <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Pesanan Aktif</span>
+                  <span class="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 flex items-center justify-center"><i data-lucide="shopping-bag" class="w-4 h-4"></i></span>
+                </div>
+                <div class="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">${fmtNum(t.validOrders.length)}</div>
+                <div class="mt-2 text-xs text-slate-500 dark:text-slate-400">
+                  Dari ${fmtNum(state.orders.length)} total pesanan tercatat
+                </div>
+              </div>
+
+              <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Konversi Link (CTR)</span>
+                  <span class="w-8 h-8 rounded-xl bg-sky-50 dark:bg-sky-950/50 text-sky-600 dark:text-sky-400 flex items-center justify-center"><i data-lucide="mouse-pointer-click" class="w-4 h-4"></i></span>
+                </div>
+                <div class="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">${t.convRate.toFixed(1)}%</div>
+                <div class="mt-2 text-xs text-slate-500 dark:text-slate-400">
+                  ${fmtNum(t.totalClicks)} klik · ${fmtNum(t.totalLinkOrders)} konversi
+                </div>
+              </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                  <div>
+                    <h3 class="text-sm font-bold text-slate-900 dark:text-white">Tren GMV & Komisi</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Berdasarkan pesanan tercatat per tanggal</p>
+                  </div>
+                  <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-0.5 text-xs font-medium">
+                    <button type="button" data-range="7d" class="px-2.5 py-1 rounded-lg transition ${filters.dashRange === '7d' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500'}">7 Hari</button>
+                    <button type="button" data-range="all" class="px-2.5 py-1 rounded-lg transition ${filters.dashRange === 'all' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500'}">Semua</button>
+                  </div>
+                </div>
+                <div class="relative h-64">
+                  <canvas id="trendChart"></canvas>
+                </div>
+              </div>
+
+              <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm">
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-1">Komposisi Komisi</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Status pencairan komisi affiliate</p>
+                <div class="relative h-56">
+                  <canvas id="commChart"></canvas>
+                </div>
+                <div class="mt-3 grid grid-cols-3 gap-2 text-center text-[11px]">
+                  <div class="p-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/70">
+                    <div class="text-emerald-600 dark:text-emerald-400 font-bold">Dibayar</div>
+                    <div class="text-slate-600 dark:text-slate-300 font-semibold">${fmtRp(t.paidComm)}</div>
+                  </div>
+                  <div class="p-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/70">
+                    <div class="text-brand-600 dark:text-brand-400 font-bold">Siap Cair</div>
+                    <div class="text-slate-600 dark:text-slate-300 font-semibold">${fmtRp(t.readyComm)}</div>
+                  </div>
+                  <div class="p-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/70">
+                    <div class="text-amber-600 dark:text-amber-400 font-bold">Pending</div>
+                    <div class="text-slate-600 dark:text-slate-300 font-semibold">${fmtRp(t.pendingComm)}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tables Row -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden shadow-sm">
+                <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                  <h3 class="text-sm font-bold text-slate-900 dark:text-white">Produk Terlaris</h3>
+                  <button type="button" data-goto="products" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">Lihat semua</button>
+                </div>
+                <div class="table-wrap">
+                  <table class="w-full text-sm">
+                    <thead class="bg-slate-50 dark:bg-slate-800/50 text-xs text-slate-500 dark:text-slate-400">
+                      <tr>
+                        <th class="text-left px-5 py-2.5 font-semibold">Produk</th>
+                        <th class="text-right px-4 py-2.5 font-semibold">Terjual</th>
+                        <th class="text-right px-5 py-2.5 font-semibold">Komisi/Item</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                      ${topProducts.map(p => `
+                        <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                          <td class="px-5 py-3">
+                            <div class="font-semibold text-slate-900 dark:text-white text-xs sm:text-sm">${escapeHtml(p.name)}</div>
+                            <div class="text-[11px] text-slate-400">${escapeHtml(p.brand)} · ${escapeHtml(p.category)}</div>
+                          </td>
+                          <td class="px-4 py-3 text-right font-semibold text-slate-700 dark:text-slate-300 text-xs">${fmtNum(p.sold)}</td>
+                          <td class="px-5 py-3 text-right font-semibold text-emerald-600 dark:text-emerald-400 text-xs whitespace-nowrap">${fmtRp(p.price * p.rate / 100)}</td>
+                        </tr>
+                      `).join('') || `<tr><td colspan="3" class="px-5 py-8 text-center text-xs text-slate-400">Belum ada produk.</td></tr>`}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden shadow-sm">
+                <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                  <h3 class="text-sm font-bold text-slate-900 dark:text-white">Pesanan Terbaru</h3>
+                  <button type="button" data-goto="orders" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">Lihat semua</button>
+                </div>
+                <div class="table-wrap">
+                  <table class="w-full text-sm">
+                    <thead class="bg-slate-50 dark:bg-slate-800/50 text-xs text-slate-500 dark:text-slate-400">
+                      <tr>
+                        <th class="text-left px-5 py-2.5 font-semibold">Kode / Produk</th>
+                        <th class="text-right px-4 py-2.5 font-semibold">Komisi</th>
+                        <th class="text-right px-5 py-2.5 font-semibold">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                      ${recentOrders.map(o => {
+                        const prod = getProduct(o.productId);
+                        return `
+                          <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                            <td class="px-5 py-3">
+                              <div class="font-semibold text-slate-900 dark:text-white text-xs">${escapeHtml(o.code)}</div>
+                              <div class="text-[11px] text-slate-400 truncate max-w-[180px]">${escapeHtml(prod ? prod.name : 'Produk dihapus')}</div>
+                            </td>
+                            <td class="px-4 py-3 text-right font-semibold text-slate-700 dark:text-slate-200 text-xs whitespace-nowrap">${fmtRp(o.commission)}</td>
+                            <td class="px-5 py-3 text-right">${statusBadge(o.status)}</td>
+                          </tr>
+                        `;
+                      }).join('') || `<tr><td colspan="3" class="px-5 py-8 text-center text-xs text-slate-400">Belum ada pesanan.</td></tr>`}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        el.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => navigate(b.dataset.goto)));
+        el.querySelectorAll('[data-quick]').forEach(b => b.addEventListener('click', () => openCrudModal(b.dataset.quick)));
+        el.querySelectorAll('[data-range]').forEach(b => b.addEventListener('click', () => {
+          filters.dashRange = b.dataset.range;
+          renderPage();
+        }));
+
+        renderDashboardCharts(t);
+      }
+
+      function renderDashboardCharts(totals) {
+        if (!window.Chart) return;
+        const isDark = document.documentElement.classList.contains('dark');
+        const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(148, 163, 184, 0.22)';
+        const textColor = isDark ? '#94a3b8' : '#64748b';
+
+        // Group orders by date
+        const grouped = {};
+        state.orders.filter(o => o.status !== 'Dibatalkan').forEach(o => {
+          grouped[o.date] = grouped[o.date] || { gmv: 0, comm: 0 };
+          grouped[o.date].gmv += Number(o.gmv || 0);
+          grouped[o.date].comm += Number(o.commission || 0);
+        });
+        let dates = Object.keys(grouped).sort();
+        if (filters.dashRange === '7d' && dates.length > 7) dates = dates.slice(-7);
+        const labels = dates.map(d => d.slice(5).split('-').reverse().join('/'));
+        const gmvSeries = dates.map(d => grouped[d].gmv);
+        const commSeries = dates.map(d => grouped[d].comm);
+
+        const trendCtx = document.getElementById('trendChart');
+        if (trendCtx) {
+          activeCharts.push(new Chart(trendCtx, {
+            type: 'line',
+            data: {
+              labels,
+              datasets: [
+                {
+                  label: 'GMV (Rp)',
+                  data: gmvSeries,
+                  borderColor: '#4f46e5',
+                  backgroundColor: 'rgba(79, 70, 229, 0.12)',
+                  fill: true,
+                  tension: 0.35,
+                  borderWidth: 2.5,
+                  pointRadius: 3
+                },
+                {
+                  label: 'Komisi (Rp)',
+                  data: commSeries,
+                  borderColor: '#10b981',
+                  backgroundColor: 'rgba(16, 185, 129, 0.10)',
+                  fill: true,
+                  tension: 0.35,
+                  borderWidth: 2.5,
+                  pointRadius: 3
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              interaction: { mode: 'index', intersect: false },
+              plugins: {
+                legend: { position: 'top', labels: { color: textColor, boxWidth: 10, usePointStyle: true, font: { size: 11 } } },
+                tooltip: {
+                  callbacks: { label: ctx => `${ctx.dataset.label}: ${fmtRp(ctx.parsed.y)}` }
+                }
+              },
+              scales: {
+                x: { grid: { display: false }, ticks: { color: textColor, font: { size: 11 } } },
+                y: {
+                  grid: { color: gridColor },
+                  ticks: {
+                    color: textColor,
+                    font: { size: 11 },
+                    callback: v => v >= 1000 ? `${Math.round(v / 1000)}rb` : v
+                  }
+                }
+              }
+            }
+          }));
+        }
+
+        const commCtx = document.getElementById('commChart');
+        if (commCtx) {
+          activeCharts.push(new Chart(commCtx, {
+            type: 'doughnut',
+            data: {
+              labels: ['Dibayar', 'Siap Cair', 'Pending'],
+              datasets: [{
+                data: [totals.paidComm, totals.readyComm, totals.pendingComm],
+                backgroundColor: ['#10b981', '#4f46e5', '#f59e0b'],
+                borderWidth: 0,
+                hoverOffset: 4
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              cutout: '68%',
+              plugins: {
+                legend: { display: false },
+                tooltip: { callbacks: { label: ctx => `${ctx.label}: ${fmtRp(ctx.parsed)}` } }
+              }
+            }
+          }));
+        }
+      }
+
+      // ================= PRODUCTS =================
+      function renderProducts(el) {
+        const categories = ['Semua', ...new Set(state.products.map(p => p.category).filter(Boolean))];
+        const q = searchQueries.products.toLowerCase();
+        const filtered = state.products.filter(p => {
+          const matchCat = filters.productsCat === 'Semua' || p.category === filters.productsCat;
+          const matchQ = !q || p.name.toLowerCase().includes(q) || (p.brand || '').toLowerCase().includes(q);
+          return matchCat && matchQ;
+        });
+
+        el.innerHTML = `
+          <div class="space-y-4">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[220px]">
+                <div class="relative flex-1 min-w-[180px] max-w-xs">
+                  <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                  <input id="prodSearch" type="text" value="${escapeHtml(searchQueries.products)}" placeholder="Cari produk atau brand..."
+                    class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                <select id="prodCatFilter" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                  ${categories.map(c => `<option value="${escapeHtml(c)}" ${filters.productsCat === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+                </select>
+              </div>
+              <button type="button" id="addProductBtn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition">
+                <i data-lucide="plus" class="w-4 h-4"></i> Tambah Produk
+              </button>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden shadow-sm">
+              <div class="table-wrap">
+                <table class="w-full text-sm">
+                  <thead class="bg-slate-50 dark:bg-slate-800/60 text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                    <tr>
+                      <th class="text-left px-5 py-3 font-semibold">Produk & Brand</th>
+                      <th class="text-left px-4 py-3 font-semibold">Kategori</th>
+                      <th class="text-right px-4 py-3 font-semibold">Harga</th>
+                      <th class="text-right px-4 py-3 font-semibold">Rate</th>
+                      <th class="text-right px-4 py-3 font-semibold">Komisi/Item</th>
+                      <th class="text-right px-4 py-3 font-semibold">Terjual</th>
+                      <th class="text-center px-4 py-3 font-semibold">Status</th>
+                      <th class="text-right px-5 py-3 font-semibold">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                    ${filtered.map(p => `
+                      <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                        <td class="px-5 py-3.5">
+                          <div class="font-semibold text-slate-900 dark:text-white">${escapeHtml(p.name)}</div>
+                          <div class="text-xs text-slate-400">${escapeHtml(p.brand)}</div>
+                        </td>
+                        <td class="px-4 py-3.5 text-slate-600 dark:text-slate-300 text-xs">${escapeHtml(p.category)}</td>
+                        <td class="px-4 py-3.5 text-right font-medium whitespace-nowrap">${fmtRp(p.price)}</td>
+                        <td class="px-4 py-3.5 text-right font-semibold text-brand-600 dark:text-brand-400">${Number(p.rate)}%</td>
+                        <td class="px-4 py-3.5 text-right font-semibold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">${fmtRp(p.price * p.rate / 100)}</td>
+                        <td class="px-4 py-3.5 text-right text-slate-600 dark:text-slate-300">${fmtNum(p.sold)}</td>
+                        <td class="px-4 py-3.5 text-center">${statusBadge(p.status)}</td>
+                        <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                          <button type="button" data-edit="products" data-id="${p.id}" aria-label="Edit produk" class="p-1.5 rounded-lg text-slate-500 hover:bg-indigo-50 hover:text-brand-600 dark:hover:bg-indigo-950/50 transition"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                          <button type="button" data-del="products" data-id="${p.id}" aria-label="Hapus produk" class="p-1.5 rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/50 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                        </td>
+                      </tr>
+                    `).join('') || `<tr><td colspan="8" class="px-5 py-10 text-center text-sm text-slate-400">Tidak ada produk yang cocok dengan filter.</td></tr>`}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('prodSearch').addEventListener('input', e => {
+          searchQueries.products = e.target.value;
+          renderProducts(el);
+          const inp = document.getElementById('prodSearch');
+          inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length);
+          refreshIcons();
+        });
+        document.getElementById('prodCatFilter').addEventListener('change', e => {
+          filters.productsCat = e.target.value;
+          renderPage();
+        });
+        document.getElementById('addProductBtn').addEventListener('click', () => openCrudModal('products'));
+        bindRowActions(el);
+      }
+
+      // ================= LINKS =================
+      function renderLinks(el) {
+        const q = searchQueries.links.toLowerCase();
+        const filtered = state.links.filter(l => {
+          const prod = getProduct(l.productId);
+          return !q || l.label.toLowerCase().includes(q) || l.url.toLowerCase().includes(q) || (prod && prod.name.toLowerCase().includes(q));
+        });
+
+        el.innerHTML = `
+          <div class="space-y-4">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 flex flex-wrap items-center justify-between gap-3">
+              <div class="relative flex-1 min-w-[200px] max-w-xs">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input id="linkSearch" type="text" value="${escapeHtml(searchQueries.links)}" placeholder="Cari label, URL, atau produk..."
+                  class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+              </div>
+              <button type="button" id="addLinkBtn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition">
+                <i data-lucide="plus" class="w-4 h-4"></i> Tambah Link
+              </button>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden shadow-sm">
+              <div class="table-wrap">
+                <table class="w-full text-sm">
+                  <thead class="bg-slate-50 dark:bg-slate-800/60 text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                    <tr>
+                      <th class="text-left px-5 py-3 font-semibold">Label & Produk</th>
+                      <th class="text-left px-4 py-3 font-semibold">Channel</th>
+                      <th class="text-left px-4 py-3 font-semibold">URL Tracking</th>
+                      <th class="text-right px-4 py-3 font-semibold">Klik</th>
+                      <th class="text-right px-4 py-3 font-semibold">Konversi</th>
+                      <th class="text-right px-5 py-3 font-semibold">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                    ${filtered.map(l => {
+                      const prod = getProduct(l.productId);
+                      const ctr = l.clicks > 0 ? ((l.orders / l.clicks) * 100).toFixed(1) : '0.0';
+                      return `
+                        <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                          <td class="px-5 py-3.5">
+                            <div class="font-semibold text-slate-900 dark:text-white">${escapeHtml(l.label)}</div>
+                            <div class="text-xs text-slate-400">${escapeHtml(prod ? prod.name : 'Umum')}</div>
+                          </td>
+                          <td class="px-4 py-3.5 text-xs"><span class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium">${escapeHtml(l.channel)}</span></td>
+                          <td class="px-4 py-3.5">
+                            <div class="flex items-center gap-1.5">
+                              <code class="text-xs text-brand-600 dark:text-brand-400 bg-indigo-50 dark:bg-indigo-950/40 px-2 py-0.5 rounded-md truncate max-w-[190px]">${escapeHtml(l.url)}</code>
+                              <button type="button" data-copy="${escapeHtml(l.url)}" title="Salin link" class="p-1 rounded-md text-slate-400 hover:text-brand-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/50"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+                            </div>
+                          </td>
+                          <td class="px-4 py-3.5 text-right font-semibold">${fmtNum(l.clicks)}</td>
+                          <td class="px-4 py-3.5 text-right text-xs">
+                            <span class="font-semibold text-emerald-600 dark:text-emerald-400">${ctr}%</span>
+                            <span class="text-slate-400 block">${fmtNum(l.orders)} order</span>
+                          </td>
+                          <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                            <button type="button" data-click-sim="${l.id}" title="Tambah 1 klik simulasi" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-brand-100 hover:text-brand-700 mr-1 transition">+1 Klik</button>
+                            <button type="button" data-edit="links" data-id="${l.id}" aria-label="Edit link" class="p-1.5 rounded-lg text-slate-500 hover:bg-indigo-50 hover:text-brand-600 dark:hover:bg-indigo-950/50 transition"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                            <button type="button" data-del="links" data-id="${l.id}" aria-label="Hapus link" class="p-1.5 rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/50 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                          </td>
+                        </tr>
+                      `;
+                    }).join('') || `<tr><td colspan="6" class="px-5 py-10 text-center text-sm text-slate-400">Belum ada link affiliate.</td></tr>`}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('linkSearch').addEventListener('input', e => {
+          searchQueries.links = e.target.value;
+          renderLinks(el);
+          const inp = document.getElementById('linkSearch');
+          inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length);
+          refreshIcons();
+        });
+        document.getElementById('addLinkBtn').addEventListener('click', () => openCrudModal('links'));
+        el.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => copyText(b.dataset.copy, 'Link affiliate')));
+        el.querySelectorAll('[data-click-sim]').forEach(b => b.addEventListener('click', () => {
+          const item = state.links.find(x => x.id === b.dataset.clickSim);
+          if (item) { item.clicks += 1; saveData(true); renderPage(); showToast(`Klik pada "${item.label}" bertambah`, 'info'); }
+        }));
+        bindRowActions(el);
+      }
+
+      // ================= CONTENT =================
+      function renderContent(el) {
+        const statuses = ['Semua', 'Ide', 'Proses Edit', 'Terjadwal', 'Tayang'];
+        const q = searchQueries.content.toLowerCase();
+        const filtered = state.content.filter(c => {
+          const matchS = filters.contentStatus === 'Semua' || c.status === filters.contentStatus;
+          const matchQ = !q || c.title.toLowerCase().includes(q) || (c.creator || '').toLowerCase().includes(q);
+          return matchS && matchQ;
+        });
+
+        const bodyHtml = contentViewMode === 'kanban' ? renderContentKanban(filtered) : `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden shadow-sm">
+            <div class="table-wrap">
+              <table class="w-full text-sm">
+                <thead class="bg-slate-50 dark:bg-slate-800/60 text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                  <tr>
+                    <th class="text-left px-5 py-3 font-semibold">Judul & Hook</th>
+                    <th class="text-left px-4 py-3 font-semibold">Kreator</th>
+                    <th class="text-left px-4 py-3 font-semibold">Tgl Tayang</th>
+                    <th class="text-right px-4 py-3 font-semibold">Views</th>
+                    <th class="text-right px-4 py-3 font-semibold">Pesanan</th>
+                    <th class="text-center px-4 py-3 font-semibold">Status</th>
+                    <th class="text-right px-5 py-3 font-semibold">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                  ${filtered.map(c => {
+                    const prod = getProduct(c.productId);
+                    return `
+                      <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                        <td class="px-5 py-3.5 max-w-xs">
+                          <div class="font-semibold text-slate-900 dark:text-white">${escapeHtml(c.title)}</div>
+                          <div class="text-xs text-slate-400 truncate">${escapeHtml(prod ? prod.name : '-')} · "${escapeHtml(c.hook || '')}"</div>
+                        </td>
+                        <td class="px-4 py-3.5 text-xs font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap">${escapeHtml(c.creator || '-')}</td>
+                        <td class="px-4 py-3.5 text-xs text-slate-500 whitespace-nowrap">${escapeHtml(c.date || '-')}</td>
+                        <td class="px-4 py-3.5 text-right text-xs font-semibold">${fmtNum(c.views)}</td>
+                        <td class="px-4 py-3.5 text-right text-xs font-semibold text-emerald-600 dark:text-emerald-400">${fmtNum(c.orders)}</td>
+                        <td class="px-4 py-3.5 text-center">${statusBadge(c.status)}</td>
+                        <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                          <button type="button" data-edit="content" data-id="${c.id}" aria-label="Edit konten" class="p-1.5 rounded-lg text-slate-500 hover:bg-indigo-50 hover:text-brand-600 dark:hover:bg-indigo-950/50 transition"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                          <button type="button" data-del="content" data-id="${c.id}" aria-label="Hapus konten" class="p-1.5 rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/50 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('') || `<tr><td colspan="7" class="px-5 py-10 text-center text-sm text-slate-400">Belum ada konten video.</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+
+        el.innerHTML = `
+          <div class="space-y-4">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[220px]">
+                <div class="relative flex-1 min-w-[180px] max-w-xs">
+                  <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                  <input id="contentSearch" type="text" value="${escapeHtml(searchQueries.content)}" placeholder="Cari judul atau kreator..."
+                    class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                <select id="contentStatusFilter" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+                  ${statuses.map(s => `<option value="${s}" ${filters.contentStatus === s ? 'selected' : ''}>${s}</option>`).join('')}
+                </select>
+                <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-0.5 text-xs font-semibold">
+                  <button type="button" id="viewTableBtn" class="px-2.5 py-1.5 rounded-lg flex items-center gap-1 ${contentViewMode === 'table' ? 'bg-white dark:bg-slate-700 shadow-sm text-slate-900 dark:text-white' : 'text-slate-500'}"><i data-lucide="list" class="w-3.5 h-3.5"></i> Tabel</button>
+                  <button type="button" id="viewKanbanBtn" class="px-2.5 py-1.5 rounded-lg flex items-center gap-1 ${contentViewMode === 'kanban' ? 'bg-white dark:bg-slate-700 shadow-sm text-slate-900 dark:text-white' : 'text-slate-500'}"><i data-lucide="columns-3" class="w-3.5 h-3.5"></i> Board</button>
+                </div>
+              </div>
+              <button type="button" id="addContentBtn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition">
+                <i data-lucide="plus" class="w-4 h-4"></i> Tambah Konten
+              </button>
+            </div>
+            ${bodyHtml}
+          </div>
+        `;
+
+        document.getElementById('contentSearch').addEventListener('input', e => {
+          searchQueries.content = e.target.value;
+          renderContent(el);
+          const inp = document.getElementById('contentSearch');
+          inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length);
+          refreshIcons();
+        });
+        document.getElementById('contentStatusFilter').addEventListener('change', e => {
+          filters.contentStatus = e.target.value; renderPage();
+        });
+        document.getElementById('viewTableBtn').addEventListener('click', () => { contentViewMode = 'table'; renderPage(); });
+        document.getElementById('viewKanbanBtn').addEventListener('click', () => { contentViewMode = 'kanban'; renderPage(); });
+        document.getElementById('addContentBtn').addEventListener('click', () => openCrudModal('content'));
+        el.querySelectorAll('[data-move-status]').forEach(b => b.addEventListener('click', () => {
+          const item = state.content.find(x => x.id === b.dataset.id);
+          if (item) { item.status = b.dataset.moveStatus; saveData(); renderPage(); }
+        }));
+        bindRowActions(el);
+      }
+
+      function renderContentKanban(items) {
+        const cols = ['Ide', 'Proses Edit', 'Terjadwal', 'Tayang'];
+        return `
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+            ${cols.map(col => {
+              const colItems = items.filter(x => x.status === col);
+              const nextCol = cols[cols.indexOf(col) + 1];
+              return `
+                <div class="bg-slate-100/80 dark:bg-slate-900/60 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-3 flex flex-col gap-3">
+                  <div class="flex items-center justify-between px-1">
+                    <span class="text-xs font-bold text-slate-700 dark:text-slate-200">${col}</span>
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white dark:bg-slate-800 text-slate-500">${colItems.length}</span>
+                  </div>
+                  <div class="space-y-2.5 flex-1">
+                    ${colItems.map(c => `
+                      <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-3 shadow-sm">
+                        <div class="text-xs font-bold text-slate-900 dark:text-white leading-snug mb-1">${escapeHtml(c.title)}</div>
+                        <div class="text-[11px] text-slate-400 mb-2">${escapeHtml(c.creator)} · ${escapeHtml(c.date || '-')}</div>
+                        <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
+                          <span class="text-[11px] text-slate-500">${fmtNum(c.views)} views</span>
+                          <div class="flex items-center gap-1">
+                            ${nextCol ? `<button type="button" data-move-status="${nextCol}" data-id="${c.id}" class="text-[10px] font-semibold px-2 py-1 rounded-md bg-indigo-50 text-brand-700 dark:bg-indigo-950/50 dark:text-brand-300 hover:bg-indigo-100">→ ${nextCol}</button>` : ''}
+                            <button type="button" data-edit="content" data-id="${c.id}" class="p-1 text-slate-400 hover:text-brand-600"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                          </div>
+                        </div>
+                      </div>
+                    `).join('') || `<div class="text-center text-xs text-slate-400 py-6 border border-dashed border-slate-300 dark:border-slate-700 rounded-xl">Kosong</div>`}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      // ================= ORDERS =================
+      function renderOrders(el) {
+        const statuses = ['Semua', 'Pending', 'Selesai', 'Dibatalkan'];
+        const q = searchQueries.orders.toLowerCase();
+        const filtered = state.orders.filter(o => {
+          const prod = getProduct(o.productId);
+          const matchS = filters.ordersStatus === 'Semua' || o.status === filters.ordersStatus;
+          const matchQ = !q || o.code.toLowerCase().includes(q) || (prod && prod.name.toLowerCase().includes(q));
+          return matchS && matchQ;
+        });
+
+        el.innerHTML = `
+          <div class="space-y-4">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[220px]">
+                <div class="relative flex-1 min-w-[180px] max-w-xs">
+                  <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                  <input id="orderSearch" type="text" value="${escapeHtml(searchQueries.orders)}" placeholder="Cari kode atau produk..."
+                    class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                <select id="orderStatusFilter" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+                  ${statuses.map(s => `<option value="${s}" ${filters.ordersStatus === s ? 'selected' : ''}>${s}</option>`).join('')}
+                </select>
+              </div>
+              <button type="button" id="addOrderBtn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition">
+                <i data-lucide="plus" class="w-4 h-4"></i> Tambah Pesanan
+              </button>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden shadow-sm">
+              <div class="table-wrap">
+                <table class="w-full text-sm">
+                  <thead class="bg-slate-50 dark:bg-slate-800/60 text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                    <tr>
+                      <th class="text-left px-5 py-3 font-semibold">Kode / Tanggal</th>
+                      <th class="text-left px-4 py-3 font-semibold">Produk</th>
+                      <th class="text-right px-4 py-3 font-semibold">Qty</th>
+                      <th class="text-right px-4 py-3 font-semibold">GMV</th>
+                      <th class="text-right px-4 py-3 font-semibold">Komisi</th>
+                      <th class="text-left px-4 py-3 font-semibold">Sumber</th>
+                      <th class="text-center px-4 py-3 font-semibold">Status</th>
+                      <th class="text-right px-5 py-3 font-semibold">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                    ${filtered.map(o => {
+                      const prod = getProduct(o.productId);
+                      return `
+                        <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                          <td class="px-5 py-3.5 whitespace-nowrap">
+                            <div class="font-semibold text-slate-900 dark:text-white text-xs">${escapeHtml(o.code)}</div>
+                            <div class="text-[11px] text-slate-400">${escapeHtml(o.date)}</div>
+                          </td>
+                          <td class="px-4 py-3.5 text-xs font-medium text-slate-700 dark:text-slate-200">${escapeHtml(prod ? prod.name : 'Produk dihapus')}</td>
+                          <td class="px-4 py-3.5 text-right text-xs">${fmtNum(o.qty)}</td>
+                          <td class="px-4 py-3.5 text-right text-xs font-medium whitespace-nowrap">${fmtRp(o.gmv)}</td>
+                          <td class="px-4 py-3.5 text-right text-xs font-semibold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">${fmtRp(o.commission)}</td>
+                          <td class="px-4 py-3.5 text-xs text-slate-500">${escapeHtml(o.source)}</td>
+                          <td class="px-4 py-3.5 text-center">
+                            <select data-order-status="${o.id}" class="text-[11px] font-semibold px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+                              ${['Pending', 'Selesai', 'Dibatalkan'].map(s => `<option value="${s}" ${o.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                            </select>
+                          </td>
+                          <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                            <button type="button" data-edit="orders" data-id="${o.id}" aria-label="Edit pesanan" class="p-1.5 rounded-lg text-slate-500 hover:bg-indigo-50 hover:text-brand-600 dark:hover:bg-indigo-950/50 transition"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                            <button type="button" data-del="orders" data-id="${o.id}" aria-label="Hapus pesanan" class="p-1.5 rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/50 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                          </td>
+                        </tr>
+                      `;
+                    }).join('') || `<tr><td colspan="8" class="px-5 py-10 text-center text-sm text-slate-400">Tidak ada pesanan ditemukan.</td></tr>`}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('orderSearch').addEventListener('input', e => {
+          searchQueries.orders = e.target.value;
+          renderOrders(el);
+          const inp = document.getElementById('orderSearch');
+          inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length);
+          refreshIcons();
+        });
+        document.getElementById('orderStatusFilter').addEventListener('change', e => {
+          filters.ordersStatus = e.target.value; renderPage();
+        });
+        document.getElementById('addOrderBtn').addEventListener('click', () => openCrudModal('orders'));
+        el.querySelectorAll('[data-order-status]').forEach(sel => sel.addEventListener('change', e => {
+          const order = state.orders.find(x => x.id === sel.dataset.orderStatus);
+          if (order) {
+            order.status = e.target.value;
+            if (order.status === 'Dibatalkan') order.payout = 'Batal';
+            else if (order.status === 'Pending') order.payout = 'Pending';
+            else if (order.payout === 'Pending' || order.payout === 'Batal') order.payout = 'Siap Cair';
+            saveData(); renderPage();
+          }
+        }));
+        bindRowActions(el);
+      }
+
+      // ================= COMMISSIONS =================
+      function renderCommissions(el) {
+        const t = computeTotals();
+        el.innerHTML = `
+          <div class="space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm">
+                <div class="text-xs font-semibold text-slate-500 mb-1">Sudah Dibayar</div>
+                <div class="text-2xl font-bold text-emerald-600 dark:text-emerald-400">${fmtRp(t.paidComm)}</div>
+                <div class="text-xs text-slate-400 mt-1">Telah masuk ke rekening</div>
+              </div>
+              <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm">
+                <div class="text-xs font-semibold text-slate-500 mb-1">Siap Cair</div>
+                <div class="text-2xl font-bold text-brand-600 dark:text-brand-400">${fmtRp(t.readyComm)}</div>
+                <div class="text-xs text-slate-400 mt-1">Pesanan selesai, siap ditarik</div>
+              </div>
+              <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm">
+                <div class="text-xs font-semibold text-slate-500 mb-1">Menunggu Konfirmasi</div>
+                <div class="text-2xl font-bold text-amber-600 dark:text-amber-400">${fmtRp(t.pendingComm)}</div>
+                <div class="text-xs text-slate-400 mt-1">Pesanan masih berjalan</div>
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden shadow-sm">
+              <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white">Rincian Komisi per Pesanan</h3>
+                <button type="button" id="payAllReadyBtn" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">Tandai Semua "Siap Cair" Dibayar</button>
+              </div>
+              <div class="table-wrap">
+                <table class="w-full text-sm">
+                  <thead class="bg-slate-50 dark:bg-slate-800/60 text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                    <tr>
+                      <th class="text-left px-5 py-3 font-semibold">Kode Pesanan</th>
+                      <th class="text-left px-4 py-3 font-semibold">Produk</th>
+                      <th class="text-right px-4 py-3 font-semibold">GMV</th>
+                      <th class="text-right px-4 py-3 font-semibold">Komisi</th>
+                      <th class="text-center px-4 py-3 font-semibold">Status Cair</th>
+                      <th class="text-right px-5 py-3 font-semibold">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                    ${state.orders.map(o => {
+                      const prod = getProduct(o.productId);
+                      return `
+                        <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                          <td class="px-5 py-3.5 text-xs font-semibold text-slate-900 dark:text-white">${escapeHtml(o.code)}</td>
+                          <td class="px-4 py-3.5 text-xs text-slate-600 dark:text-slate-300">${escapeHtml(prod ? prod.name : '-')}</td>
+                          <td class="px-4 py-3.5 text-right text-xs">${fmtRp(o.gmv)}</td>
+                          <td class="px-4 py-3.5 text-right text-xs font-bold text-slate-900 dark:text-white">${fmtRp(o.commission)}</td>
+                          <td class="px-4 py-3.5 text-center">${statusBadge(o.payout || 'Pending')}</td>
+                          <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                            ${o.payout === 'Siap Cair' ? `<button type="button" data-mark-paid="${o.id}" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800 text-[11px] font-semibold hover:bg-emerald-100">Cairkan</button>` : '<span class="text-xs text-slate-400">—</span>'}
+                          </td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('payAllReadyBtn').addEventListener('click', () => {
+          let count = 0;
+          state.orders.forEach(o => { if (o.payout === 'Siap Cair') { o.payout = 'Dibayar'; count++; } });
+          if (count > 0) { saveData(); renderPage(); showToast(`${count} komisi ditandai sudah dibayar`, 'success'); }
+          else showToast('Tidak ada komisi dengan status Siap Cair', 'info');
+        });
+        el.querySelectorAll('[data-mark-paid]').forEach(b => b.addEventListener('click', () => {
+          const o = state.orders.find(x => x.id === b.dataset.markPaid);
+          if (o) { o.payout = 'Dibayar'; saveData(); renderPage(); }
+        }));
+      }
+
+      // ================= TARGETS =================
+      function renderTargets(el) {
+        const t = computeTotals();
+        const getCurrent = metric => {
+          if (metric === 'GMV') return t.totalGmv;
+          if (metric === 'Komisi') return t.totalCommission;
+          if (metric === 'Konten Tayang') return t.publishedContent;
+          if (metric === 'Pesanan') return t.validOrders.length;
+          return 0;
+        };
+        const isMoney = metric => metric === 'GMV' || metric === 'Komisi';
+
+        el.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <p class="text-sm text-slate-500 dark:text-slate-400">Progres target dihitung otomatis dari data pesanan dan konten aktual.</p>
+              <button type="button" id="addTargetBtn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition">
+                <i data-lucide="plus" class="w-4 h-4"></i> Tambah Target
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${state.targets.map(item => {
+                const cur = getCurrent(item.metric);
+                const pct = Math.min(100, Math.round((cur / Math.max(1, item.targetValue)) * 100));
+                const barColor = pct >= 100 ? 'bg-emerald-500' : pct >= 60 ? 'bg-brand-600' : 'bg-amber-500';
+                return `
+                  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm">
+                    <div class="flex items-start justify-between gap-2 mb-3">
+                      <div>
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-brand-600 dark:text-brand-400">${escapeHtml(item.metric)} · ${escapeHtml(item.period)}</span>
+                        <h3 class="text-base font-bold text-slate-900 dark:text-white mt-0.5">${escapeHtml(item.title)}</h3>
+                      </div>
+                      <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" data-edit="targets" data-id="${item.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/40"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                        <button type="button" data-del="targets" data-id="${item.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                      </div>
+                    </div>
+                    <div class="flex items-end justify-between mb-2">
+                      <div class="text-xl font-bold text-slate-900 dark:text-white">${isMoney(item.metric) ? fmtRp(cur) : fmtNum(cur)}</div>
+                      <div class="text-xs text-slate-500">dari ${isMoney(item.metric) ? fmtRp(item.targetValue) : fmtNum(item.targetValue)}</div>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                      <div class="h-full ${barColor} rounded-full transition-all duration-300" style="width:${pct}%"></div>
+                    </div>
+                    <div class="mt-2 flex items-center justify-between text-xs">
+                      <span class="font-semibold ${pct >= 100 ? 'text-emerald-600' : 'text-slate-600 dark:text-slate-300'}">${pct}% tercapai</span>
+                      <span class="text-slate-400">${pct >= 100 ? 'Target terpenuhi!' : 'Sisa ' + (isMoney(item.metric) ? fmtRp(item.targetValue - cur) : fmtNum(item.targetValue - cur))}</span>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+
+        document.getElementById('addTargetBtn').addEventListener('click', () => openCrudModal('targets'));
+        bindRowActions(el);
+      }
+
+      // ================= TEAM =================
+      function renderTeam(el) {
+        const q = searchQueries.team.toLowerCase();
+        const filtered = state.team.filter(m => !q || m.name.toLowerCase().includes(q) || m.email.toLowerCase().includes(q) || m.role.toLowerCase().includes(q));
+
+        el.innerHTML = `
+          <div class="space-y-4">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 flex flex-wrap items-center justify-between gap-3">
+              <div class="relative flex-1 min-w-[200px] max-w-xs">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input id="teamSearch" type="text" value="${escapeHtml(searchQueries.team)}" placeholder="Cari nama, email, atau role..."
+                  class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+              </div>
+              <button type="button" id="addTeamBtn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition">
+                <i data-lucide="user-plus" class="w-4 h-4"></i> Tambah Anggota
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${filtered.map(m => {
+                const videoCount = state.content.filter(c => c.creator === m.name).length;
+                const init = (m.name || 'U').trim().charAt(0).toUpperCase();
+                return `
+                  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between gap-4">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-brand-500 to-purple-500 text-white font-bold flex items-center justify-center shrink-0">${init}</div>
+                        <div class="min-w-0">
+                          <div class="font-bold text-slate-900 dark:text-white text-sm truncate">${escapeHtml(m.name)}</div>
+                          <div class="text-xs text-slate-400 truncate">${escapeHtml(m.email)}</div>
+                        </div>
+                      </div>
+                      ${statusBadge(m.status)}
+                    </div>
+                    <div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs">
+                      <span class="font-semibold text-slate-600 dark:text-slate-300">${escapeHtml(m.role)} · ${videoCount} konten</span>
+                      <div class="flex items-center gap-1">
+                        <button type="button" data-edit="team" data-id="${m.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/40"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                        <button type="button" data-del="team" data-id="${m.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+
+        document.getElementById('teamSearch').addEventListener('input', e => {
+          searchQueries.team = e.target.value;
+          renderTeam(el);
+          const inp = document.getElementById('teamSearch');
+          inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length);
+          refreshIcons();
+        });
+        document.getElementById('addTeamBtn').addEventListener('click', () => openCrudModal('team'));
+        bindRowActions(el);
+      }
+
+      // ================= REPORTS =================
+      function renderReports(el) {
+        // Commission by Category
+        const catMap = {};
+        state.orders.filter(o => o.status !== 'Dibatalkan').forEach(o => {
+          const prod = getProduct(o.productId);
+          const cat = prod ? prod.category : 'Lainnya';
+          catMap[cat] = (catMap[cat] || 0) + Number(o.commission || 0);
+        });
+        // Content views by Creator
+        const creatorMap = {};
+        state.content.forEach(c => {
+          const name = c.creator || 'Tanpa Nama';
+          creatorMap[name] = (creatorMap[name] || 0) + Number(c.views || 0);
+        });
+
+        el.innerHTML = `
+          <div class="space-y-5">
+            <!-- Export & Backup Controls -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white">Ekspor Laporan & Backup Data</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Unduh laporan CSV untuk Excel/Sheets, atau simpan/pulihkan backup JSON lengkap.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="exportCsvBtn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+                  <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Ekspor Pesanan (CSV)
+                </button>
+                <button type="button" id="exportJsonBtn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition">
+                  <i data-lucide="download" class="w-4 h-4"></i> Backup JSON
+                </button>
+                <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+                  <i data-lucide="upload" class="w-4 h-4"></i> Impor JSON
+                  <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden">
+                </label>
+                <button type="button" id="resetDemoBtn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-rose-200 dark:border-rose-900 text-rose-600 dark:text-rose-400 text-xs font-semibold hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">
+                  <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Reset Demo
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm">
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-1">Komisi per Kategori Produk</h3>
+                <p class="text-xs text-slate-500 mb-4">Total komisi dari pesanan aktif</p>
+                <div class="relative h-64"><canvas id="catReportChart"></canvas></div>
+              </div>
+              <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm">
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-1">Total Views per Kreator</h3>
+                <p class="text-xs text-slate-500 mb-4">Performa konten video yang tercatat</p>
+                <div class="relative h-64"><canvas id="creatorReportChart"></canvas></div>
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white">Siap Migrasi ke Supabase?</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Gunakan template <code>config.js</code> dan skema tabel PostgreSQL siap pakai.</p>
+              </div>
+              <button type="button" id="openSupabaseFromReports" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-brand-200 dark:border-brand-800 bg-indigo-50 dark:bg-indigo-950/40 text-brand-700 dark:text-brand-300 text-xs font-semibold hover:bg-indigo-100 transition">
+                <i data-lucide="database" class="w-4 h-4"></i> Buka Skema SQL & config.js
+              </button>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('exportCsvBtn').addEventListener('click', exportOrdersCsv);
+        document.getElementById('exportJsonBtn').addEventListener('click', exportBackupJson);
+        document.getElementById('importJsonInput').addEventListener('change', importBackupJson);
+        document.getElementById('resetDemoBtn').addEventListener('click', () => {
+          askConfirm('Kembalikan semua data ke contoh awal? Data yang Anda ubah akan diganti.', () => {
+            state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+            saveData(true);
+            renderPage();
+            showToast('Data demo berhasil direset', 'success');
+          });
+        });
+        document.getElementById('openSupabaseFromReports').addEventListener('click', openSupabaseModal);
+
+        if (window.Chart) {
+          const isDark = document.documentElement.classList.contains('dark');
+          const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(148, 163, 184, 0.22)';
+          const textColor = isDark ? '#94a3b8' : '#64748b';
+
+          const catCtx = document.getElementById('catReportChart');
+          if (catCtx) {
+            activeCharts.push(new Chart(catCtx, {
+              type: 'bar',
+              data: {
+                labels: Object.keys(catMap),
+                datasets: [{ label: 'Komisi (Rp)', data: Object.values(catMap), backgroundColor: '#4f46e5', borderRadius: 8 }]
+              },
+              options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => fmtRp(c.parsed.y) } } },
+                scales: {
+                  x: { grid: { display: false }, ticks: { color: textColor } },
+                  y: { grid: { color: gridColor }, ticks: { color: textColor, callback: v => `${Math.round(v / 1000)}rb` } }
+                }
+              }
+            }));
+          }
+
+          const crCtx = document.getElementById('creatorReportChart');
+          if (crCtx) {
+            activeCharts.push(new Chart(crCtx, {
+              type: 'bar',
+              data: {
+                labels: Object.keys(creatorMap),
+                datasets: [{ label: 'Views', data: Object.values(creatorMap), backgroundColor: '#10b981', borderRadius: 8 }]
+              },
+              options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `${fmtNum(c.parsed.y)} views` } } },
+                scales: {
+                  x: { grid: { display: false }, ticks: { color: textColor } },
+                  y: { grid: { color: gridColor }, ticks: { color: textColor, callback: v => v >= 1000 ? `${Math.round(v / 1000)}rb` : v } }
+                }
+              }
+            }));
+          }
+        }
+      }
+
+      function exportOrdersCsv() {
+        const headers = ['Kode', 'Tanggal', 'Produk', 'Qty', 'GMV', 'Komisi', 'Sumber', 'Status', 'Status Cair'];
+        const rows = state.orders.map(o => {
+          const prod = getProduct(o.productId);
+          return [o.code, o.date, prod ? prod.name : '-', o.qty, o.gmv, o.commission, o.source, o.status, o.payout]
+            .map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',');
+        });
+        const csv = [headers.join(','), ...rows].join('\n');
+        downloadFile(csv, 'laporan-pesanan-affiliate.csv', 'text/csv;charset=utf-8;');
+        showToast('File CSV berhasil diunduh', 'success');
+      }
+
+      function exportBackupJson() {
+        downloadFile(JSON.stringify(state, null, 2), 'backup-tiktok-affiliate.json', 'application/json');
+        showToast('Backup JSON berhasil diunduh', 'success');
+      }
+
+      function importBackupJson(e) {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (!Array.isArray(parsed.products) || !Array.isArray(parsed.orders)) {
+              throw new Error('Format tidak valid');
+            }
+            state = parsed;
+            saveData(true);
+            renderPage();
+            showToast('Backup JSON berhasil dipulihkan', 'success');
+          } catch (err) {
+            showToast('File JSON tidak valid', 'error');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      }
+
+      function downloadFile(content, filename, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      // ================= CRUD MODAL =================
+      function bindRowActions(root) {
+        root.querySelectorAll('[data-edit]').forEach(btn => {
+          btn.addEventListener('click', () => openCrudModal(btn.dataset.edit, btn.dataset.id));
+        });
+        root.querySelectorAll('[data-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const entity = btn.dataset.del;
+            const id = btn.dataset.id;
+            askConfirm('Data yang dihapus tidak dapat dikembalikan.', () => {
+              state[entity] = state[entity].filter(x => x.id !== id);
+              if (!isCurrentlyOnline() && typeof idbEnqueue === 'function') idbEnqueue('DELETE', entity, id, `Hapus ${entity} #${id}`);
+              saveData();
+              renderPage();
+            });
+          });
+        });
+      }
+
+      function getFormSchema(entity) {
+        const productOpts = state.products.map(p => ({ value: p.id, label: `${p.name} (${p.rate}%)` }));
+        const creatorOpts = state.team.map(m => ({ value: m.name, label: m.name }));
+
+        const schemas = {
+          products: {
+            title: 'Produk Affiliate',
+            fields: [
+              { name: 'name', label: 'Nama Produk', type: 'text', required: true, full: true },
+              { name: 'brand', label: 'Brand / Toko', type: 'text', required: true },
+              { name: 'category', label: 'Kategori', type: 'select', options: ['Skincare', 'Elektronik', 'Fashion', 'Rumah Tangga', 'Makanan', 'Lainnya'] },
+              { name: 'price', label: 'Harga (Rp)', type: 'number', required: true, default: 100000 },
+              { name: 'rate', label: 'Rate Komisi (%)', type: 'number', required: true, default: 10 },
+              { name: 'sold', label: 'Total Terjual', type: 'number', default: 0 },
+              { name: 'status', label: 'Status', type: 'select', options: ['Aktif', 'Promosi', 'Nonaktif'] }
+            ]
+          },
+          links: {
+            title: 'Link Affiliate',
+            fields: [
+              { name: 'label', label: 'Label Kampanye / Link', type: 'text', required: true, full: true },
+              { name: 'productId', label: 'Produk Terkait', type: 'select', options: productOpts },
+              { name: 'channel', label: 'Channel', type: 'select', options: ['Video TikTok', 'Bio Profil', 'Showcase', 'Live TikTok'] },
+              { name: 'url', label: 'URL Tracking', type: 'url', required: true, full: true, placeholder: 'https://vt.tiktok.com/...' },
+              { name: 'clicks', label: 'Jumlah Klik', type: 'number', default: 0 },
+              { name: 'orders', label: 'Jumlah Pesanan', type: 'number', default: 0 }
+            ]
+          },
+          content: {
+            title: 'Konten Video',
+            fields: [
+              { name: 'title', label: 'Judul Konten', type: 'text', required: true, full: true },
+              { name: 'productId', label: 'Produk Terkait', type: 'select', options: productOpts },
+              { name: 'creator', label: 'Kreator / PIC', type: 'select', options: creatorOpts },
+              { name: 'date', label: 'Tanggal Tayang', type: 'date', default: '2026-12-27' },
+              { name: 'status', label: 'Status', type: 'select', options: ['Ide', 'Proses Edit', 'Terjadwal', 'Tayang'] },
+              { name: 'views', label: 'Views', type: 'number', default: 0 },
+              { name: 'orders', label: 'Pesanan dari Video', type: 'number', default: 0 },
+              { name: 'hook', label: 'Hook / Catatan Singkat', type: 'text', full: true, placeholder: 'Kalimat pembuka 3 detik pertama...' }
+            ]
+          },
+          orders: {
+            title: 'Pesanan Affiliate',
+            fields: [
+              { name: 'code', label: 'Kode Pesanan', type: 'text', required: true, default: `TT-${new Date().toISOString().slice(2, 10).replace(/-/g, '')}-${Math.floor(10 + Math.random() * 89)}` },
+              { name: 'date', label: 'Tanggal', type: 'date', required: true, default: '2026-12-27' },
+              { name: 'productId', label: 'Produk', type: 'select', options: productOpts, full: true },
+              { name: 'qty', label: 'Qty', type: 'number', required: true, default: 1 },
+              { name: 'source', label: 'Sumber Link', type: 'select', options: ['Video TikTok', 'Showcase', 'Live TikTok', 'Bio Profil'] },
+              { name: 'status', label: 'Status Pesanan', type: 'select', options: ['Pending', 'Selesai', 'Dibatalkan'] },
+              { name: 'payout', label: 'Status Komisi', type: 'select', options: ['Pending', 'Siap Cair', 'Dibayar', 'Batal'] }
+            ]
+          },
+          targets: {
+            title: 'Target Performa',
+            fields: [
+              { name: 'title', label: 'Judul Target', type: 'text', required: true, full: true },
+              { name: 'period', label: 'Periode', type: 'text', required: true, default: 'Desember 2026' },
+              { name: 'metric', label: 'Metrik', type: 'select', options: ['GMV', 'Komisi', 'Konten Tayang', 'Pesanan'] },
+              { name: 'targetValue', label: 'Nilai Target', type: 'number', required: true, default: 1000000, full: true }
+            ]
+          },
+          team: {
+            title: 'Anggota Tim',
+            fields: [
+              { name: 'name', label: 'Nama Lengkap', type: 'text', required: true, full: true },
+              { name: 'email', label: 'Email', type: 'email', required: true, full: true },
+              { name: 'role', label: 'Role', type: 'select', options: ['Admin', 'Manager', 'Creator', 'Editor', 'Analyst'] },
+              { name: 'status', label: 'Status', type: 'select', options: ['Aktif', 'Nonaktif'] }
+            ]
+          }
+        };
+        return schemas[entity];
+      }
+
+      function openCrudModal(entity, id = null) {
+        const schema = getFormSchema(entity);
+        if (!schema) return;
+        const existing = id ? state[entity].find(x => x.id === id) : null;
+        modalContext = { entity, id };
+
+        document.getElementById('modalTitle').textContent = `${existing ? 'Edit' : 'Tambah'} ${schema.title}`;
+        const fieldsEl = document.getElementById('formFields');
+        fieldsEl.innerHTML = schema.fields.map(f => {
+          const val = existing ? (existing[f.name] ?? '') : (f.default ?? '');
+          const span = f.full ? 'sm:col-span-2' : '';
+          let inputHtml = '';
+          if (f.type === 'select') {
+            inputHtml = `<select id="field_${f.name}" name="${f.name}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+              ${(f.options || []).map(opt => {
+                const ov = typeof opt === 'object' ? opt.value : opt;
+                const ol = typeof opt === 'object' ? opt.label : opt;
+                return `<option value="${escapeHtml(ov)}" ${String(val) === String(ov) ? 'selected' : ''}>${escapeHtml(ol)}</option>`;
+              }).join('')}
+            </select>`;
+          } else {
+            inputHtml = `<input id="field_${f.name}" name="${f.name}" type="${f.type}" value="${escapeHtml(val)}" ${f.required ? 'required' : ''} ${f.placeholder ? `placeholder="${escapeHtml(f.placeholder)}"` : ''} ${f.type === 'number' ? 'min="0" step="any"' : ''}
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">`;
+          }
+          return `<div class="${span}"><label for="field_${f.name}" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">${escapeHtml(f.label)}</label>${inputHtml}</div>`;
+        }).join('');
+
+        const modal = document.getElementById('crudModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeCrudModal() {
+        const modal = document.getElementById('crudModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        modalContext = null;
+      }
+
+      function handleFormSubmit(e) {
+        e.preventDefault();
+        if (!modalContext) return;
+        const { entity, id } = modalContext;
+        const fd = new FormData(e.target);
+        const obj = {};
+        for (const [k, v] of fd.entries()) {
+          if (['price', 'rate', 'sold', 'clicks', 'orders', 'views', 'qty', 'targetValue'].includes(k)) {
+            obj[k] = Number(v) || 0;
+          } else {
+            obj[k] = v.trim();
+          }
+        }
+
+        // Auto calculate GMV & Commission for Orders
+        if (entity === 'orders') {
+          const prod = getProduct(obj.productId);
+          const price = prod ? Number(prod.price) : 0;
+          const rate = prod ? Number(prod.rate) : 0;
+          obj.gmv = price * Math.max(1, obj.qty);
+          obj.commission = Math.round(obj.gmv * rate / 100);
+          if (obj.status === 'Dibatalkan') obj.payout = 'Batal';
+        }
+
+        if (id) {
+          const idx = state[entity].findIndex(x => x.id === id);
+          if (idx !== -1) state[entity][idx] = { ...state[entity][idx], ...obj };
+        } else {
+          state[entity].unshift({ id: uid(entity.charAt(0)), ...obj });
+        }
+
+        if (!isCurrentlyOnline() && typeof idbEnqueue === 'function') {
+          idbEnqueue(id ? 'UPDATE' : 'INSERT', entity, id || null, `${id ? 'Edit' : 'Tambah'} ${entity}: ${obj.name || obj.title || obj.label || obj.code || ''}`);
+        }
+        saveData();
+        closeCrudModal();
+        renderPage();
+      }
+
+      // ================= CONFIRM & SUPABASE MODALS =================
+      function askConfirm(text, onOk) {
+        document.getElementById('confirmText').textContent = text;
+        pendingConfirm = onOk;
+        const m = document.getElementById('confirmModal');
+        m.classList.remove('hidden'); m.classList.add('flex');
+      }
+
+      function closeConfirm() {
+        const m = document.getElementById('confirmModal');
+        m.classList.add('hidden'); m.classList.remove('flex');
+        pendingConfirm = null;
+      }
+
+      function openSupabaseModal() {
+        const m = document.getElementById('supabaseModal');
+        m.classList.remove('hidden'); m.classList.add('flex');
+      }
+
+      function closeSupabaseModal() {
+        const m = document.getElementById('supabaseModal');
+        m.classList.add('hidden'); m.classList.remove('flex');
+      }
+
+      // ================= THEME =================
+      function initTheme() {
+        try {
+          if (localStorage.getItem(THEME_KEY) === 'dark') {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      }
+
+      function toggleTheme() {
+        const isDark = document.documentElement.classList.toggle('dark');
+        try { localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); } catch (e) {}
+        renderPage();
+      }
+
+      // ================= INDEXEDDB, SYNC QUEUE & PWA =================
+      const IDB_NAME = 'affiliate_offline_db';
+      let isSimulatedOffline = false;
+      let syncQueueMemory = [];
+      let deferredPwaPrompt = null;
+
+      function openAffiliateIDB() {
+        return new Promise((resolve, reject) => {
+          if (!('indexedDB' in window)) return reject(new Error('IndexedDB tidak didukung'));
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = e => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv', { keyPath: 'key' });
+            if (!db.objectStoreNames.contains('sync_queue')) db.createObjectStore('sync_queue', { keyPath: 'queueId', autoIncrement: true });
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function idbSaveState() {
+        try {
+          const db = await openAffiliateIDB();
+          const tx = db.transaction('kv', 'readwrite');
+          tx.objectStore('kv').put({ key: 'workspace_state', data: state, updatedAt: new Date().toISOString() });
+        } catch (e) {}
+      }
+
+      async function idbEnqueue(action, entity, recordId, label) {
+        const entry = {
+          action,
+          table: entity,
+          recordId: recordId || null,
+          label: label || `${action} ${entity}`,
+          createdAt: new Date().toISOString(),
+          status: 'pending'
+        };
+        syncQueueMemory.unshift(entry);
+        try {
+          const db = await openAffiliateIDB();
+          const tx = db.transaction('sync_queue', 'readwrite');
+          const req = tx.objectStore('sync_queue').add(entry);
+          req.onsuccess = () => { entry.queueId = req.result; updateQueueUI(); };
+        } catch (e) { updateQueueUI(); }
+        updateQueueUI();
+      }
+
+      async function idbLoadQueue() {
+        try {
+          const db = await openAffiliateIDB();
+          const tx = db.transaction('sync_queue', 'readonly');
+          const req = tx.objectStore('sync_queue').getAll();
+          req.onsuccess = () => { syncQueueMemory = (req.result || []).reverse(); updateQueueUI(); };
+        } catch (e) { updateQueueUI(); }
+      }
+
+      async function idbClearQueue() {
+        syncQueueMemory = [];
+        try {
+          const db = await openAffiliateIDB();
+          const tx = db.transaction('sync_queue', 'readwrite');
+          tx.objectStore('sync_queue').clear();
+        } catch (e) {}
+        updateQueueUI();
+      }
+
+      function isCurrentlyOnline() {
+        return navigator.onLine && !isSimulatedOffline;
+      }
+
+      function updateQueueUI() {
+        const badge = document.getElementById('queueBadge');
+        if (badge) {
+          badge.textContent = syncQueueMemory.length;
+          badge.className = syncQueueMemory.length > 0
+            ? 'px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300'
+            : 'px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+        }
+        const online = isCurrentlyOnline();
+        const offText = document.getElementById('offlineBtnText');
+        const offIcon = document.getElementById('offlineIcon');
+        const qConn = document.getElementById('queueConnLabel');
+        const syncPill = document.getElementById('syncStatusText');
+        if (offText) offText.textContent = online ? 'Online' : 'Offline';
+        if (offIcon) offIcon.setAttribute('data-lucide', online ? 'wifi' : 'wifi-off');
+        if (offIcon) offIcon.setAttribute('class', online ? 'w-3.5 h-3.5 text-emerald-500' : 'w-3.5 h-3.5 text-amber-500');
+        if (qConn) { qConn.textContent = online ? 'Online' : 'Offline (Antre di IndexedDB)'; qConn.className = online ? 'text-emerald-600 font-bold' : 'text-amber-600 font-bold'; }
+        if (syncPill) syncPill.textContent = online ? (syncQueueMemory.length ? `${syncQueueMemory.length} antre` : 'IndexedDB Ready') : 'Mode Offline';
+
+        const listEl = document.getElementById('queueList');
+        if (listEl) {
+          if (syncQueueMemory.length === 0) {
+            listEl.innerHTML = `<div class="text-center py-8 text-xs text-slate-400 border border-dashed border-slate-200 dark:border-slate-700 rounded-xl">Antrean kosong. Semua perubahan sudah tersinkronisasi.</div>`;
+          } else {
+            listEl.innerHTML = syncQueueMemory.map(item => `
+              <div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+                <div class="min-w-0">
+                  <div class="text-xs font-semibold text-slate-900 dark:text-white truncate">${escapeHtml(item.label)}</div>
+                  <div class="text-[11px] text-slate-400">${escapeHtml(item.action)} · ${escapeHtml(item.table)} · ${new Date(item.createdAt).toLocaleTimeString('id-ID')}</div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-900 shrink-0">Pending</span>
+              </div>
+            `).join('');
+          }
+        }
+        refreshIcons();
+      }
+
+      function toggleOfflineSim() {
+        isSimulatedOffline = !isSimulatedOffline;
+        updateQueueUI();
+        showToast(isSimulatedOffline ? 'Simulasi Offline aktif: perubahan baru akan masuk Antrean Sinkronisasi' : 'Koneksi Online kembali: siap menyinkronkan antrean', isSimulatedOffline ? 'warning' : 'success');
+      }
+
+      async function flushSyncQueue() {
+        if (!isCurrentlyOnline()) {
+          showToast('Sedang offline! Aktifkan koneksi Online untuk menyinkronkan.', 'warning');
+          return;
+        }
+        if (syncQueueMemory.length === 0) {
+          showToast('Tidak ada antrean yang perlu disinkronkan.', 'info');
+          return;
+        }
+        const count = syncQueueMemory.length;
+        await idbClearQueue();
+        saveData(true);
+        showToast(`${count} perubahan offline berhasil disinkronkan`, 'success');
+      }
+
+      function openQueueModal() {
+        updateQueueUI();
+        const m = document.getElementById('queueModal');
+        m.classList.remove('hidden'); m.classList.add('flex');
+      }
+      function closeQueueModal() {
+        const m = document.getElementById('queueModal');
+        m.classList.add('hidden'); m.classList.remove('flex');
+      }
+      function openPwaModal() {
+        const m = document.getElementById('pwaModal');
+        m.classList.remove('hidden'); m.classList.add('flex');
+      }
+      function closePwaModal() {
+        const m = document.getElementById('pwaModal');
+        m.classList.add('hidden'); m.classList.remove('flex');
+      }
+
+      // ================= INIT & EVENTS =================
+      function init() {
+        initTheme();
+        document.getElementById('year').textContent = new Date().getFullYear();
+        updateBadges();
+
+        // Sidebar nav
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          btn.addEventListener('click', () => navigate(btn.dataset.page));
+        });
+        document.getElementById('brandHomeBtn').addEventListener('click', () => navigate('dashboard'));
+        document.getElementById('openSidebarBtn').addEventListener('click', openMobileSidebar);
+        document.getElementById('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
+        document.getElementById('sidebarBackdrop').addEventListener('click', closeMobileSidebar);
+
+        // Topbar actions
+        document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
+        document.getElementById('syncBtn').addEventListener('click', () => {
+          saveData(true);
+          renderPage();
+          showToast('Data berhasil disinkronkan ulang', 'success');
+        });
+        document.getElementById('supabaseBtn').addEventListener('click', openSupabaseModal);
+
+        // Login / Logout
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+          document.getElementById('appView').classList.add('hidden');
+          document.getElementById('loginView').classList.remove('hidden');
+          refreshIcons();
+        });
+        document.getElementById('loginForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const email = document.getElementById('loginEmail').value.trim();
+          const namePart = email.split('@')[0].replace(/[._-]/g, ' ');
+          state.user = {
+            name: namePart.replace(/\b\w/g, c => c.toUpperCase()) || 'Admin Affiliate',
+            email,
+            role: 'Admin · Tim Utama'
+          };
+          saveData(true);
+          document.getElementById('loginView').classList.add('hidden');
+          document.getElementById('appView').classList.remove('hidden');
+          renderPage();
+          showToast(`Selamat datang, ${state.user.name}!`, 'success');
+        });
+        document.getElementById('togglePasswordBtn').addEventListener('click', () => {
+          const pw = document.getElementById('loginPassword');
+          pw.type = pw.type === 'password' ? 'text' : 'password';
+        });
+        document.getElementById('openSupabaseFromLogin').addEventListener('click', openSupabaseModal);
+
+        // Modals
+        document.getElementById('closeModalBtn').addEventListener('click', closeCrudModal);
+        document.getElementById('cancelModalBtn').addEventListener('click', closeCrudModal);
+        document.getElementById('recordForm').addEventListener('submit', handleFormSubmit);
+        document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
+        document.getElementById('confirmOkBtn').addEventListener('click', () => {
+          if (pendingConfirm) pendingConfirm();
+          closeConfirm();
+        });
+        document.getElementById('closeSupabaseModalBtn').addEventListener('click', closeSupabaseModal);
+        document.getElementById('copyConfigBtn').addEventListener('click', () => copyText(document.getElementById('configSnippet').textContent, 'config.js'));
+        document.getElementById('copySqlBtn').addEventListener('click', () => copyText(document.getElementById('sqlSnippet').textContent, 'Skema SQL'));
+
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape') {
+            closeCrudModal();
+            closeConfirm();
+            closeSupabaseModal();
+            closeQueueModal();
+            closePwaModal();
+            closeMobileSidebar();
+          }
+        });
+
+        // Queue, Offline Sim & PWA listeners
+        document.getElementById('offlineToggleBtn').addEventListener('click', toggleOfflineSim);
+        document.getElementById('queueBtn').addEventListener('click', openQueueModal);
+        document.getElementById('closeQueueModalBtn').addEventListener('click', closeQueueModal);
+        document.getElementById('queueToggleSimBtn').addEventListener('click', toggleOfflineSim);
+        document.getElementById('flushQueueBtn').addEventListener('click', flushSyncQueue);
+        document.getElementById('clearQueueBtn').addEventListener('click', () => { idbClearQueue(); showToast('Antrean dikosongkan', 'info'); });
+        document.getElementById('pwaBtn').addEventListener('click', openPwaModal);
+        document.getElementById('closePwaModalBtn').addEventListener('click', closePwaModal);
+        document.getElementById('installPwaActionBtn').addEventListener('click', async () => {
+          if (deferredPwaPrompt) {
+            deferredPwaPrompt.prompt();
+            await deferredPwaPrompt.userChoice;
+            deferredPwaPrompt = null;
+            closePwaModal();
+          } else {
+            showToast('Deploy ke HTTPS untuk mengaktifkan instalasi otomatis PWA', 'info');
+          }
+        });
+        window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPwaPrompt = e; });
+        window.addEventListener('online', () => { updateQueueUI(); showToast('Koneksi online kembali', 'success'); });
+        window.addEventListener('offline', () => { updateQueueUI(); showToast('Koneksi terputus — beralih ke mode offline', 'warning'); });
+        idbLoadQueue();
+
+        // Initial render directly on Dashboard
+        navigate('dashboard');
+      }
+
+      document.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
